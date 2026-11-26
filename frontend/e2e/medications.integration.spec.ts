@@ -28,6 +28,12 @@ test('doctor creates, approves and stops a plan; patient sees only approved hist
     const patientId = (await me.json()).id;
 
     await login(doctorPage, 'medication_doctor', 'Doctor@12345');
+    const otherLogin = await otherDoctor.request.post(`${api}/v1/auth/login-json`, { data: { username: 'other_medication_doctor', password: 'Doctor@12345' } });
+    const otherToken = (await otherLogin.json()).access_token;
+    const emptyBefore = await (await doctor.request.get(`${api}/v1/medications/patients/${patientId}`)).json();
+    expect(emptyBefore.plans).toEqual([]);
+    expect(emptyBefore.glucose_logs).toEqual([]);
+
     await doctorPage.goto('/medications');
     await doctorPage.getByLabel('Mã bệnh nhân').fill(patientId);
     await doctorPage.getByLabel('Tên thuốc theo đơn').fill('Thuốc mô phỏng');
@@ -44,12 +50,13 @@ test('doctor creates, approves and stops a plan; patient sees only approved hist
     await expect(patientPage.getByText('Thuốc mô phỏng')).toHaveCount(0);
     const doctorPlans = await doctor.request.get(`${api}/v1/medications/patients/${patientId}`);
     const draft = (await doctorPlans.json()).plans[0];
-    const wrongLogin = await otherDoctor.request.post(`${api}/v1/auth/login-json`, { data: { username: 'other_medication_doctor', password: 'Doctor@12345' } });
-    const wrongToken = (await wrongLogin.json()).access_token;
-    expect((await otherDoctor.request.post(`${api}/v1/medications/plans/${draft.id}/approve`, { headers: { Authorization: `Bearer ${wrongToken}` } })).status()).toBe(403);
+    expect((await otherDoctor.request.post(`${api}/v1/medications/plans/${draft.id}/approve`, { headers: { Authorization: `Bearer ${otherToken}` } })).status()).toBe(403);
+    expect((await (await otherDoctor.request.get(`${api}/v1/medications/patients/${patientId}`, { headers: { Authorization: `Bearer ${otherToken}` } })).json()).plans).toEqual([]);
 
     await doctorPage.getByRole('button', { name: 'Duyệt lịch theo đơn' }).click();
     await expect(doctorPage.getByText('Bác sĩ đã duyệt', { exact: true })).toBeVisible();
+    await doctorPage.getByRole('button', { name: 'Xem lịch bệnh nhân' }).click();
+    await expect(doctorPage.getByText('Chưa có dữ liệu trong kỳ.')).toBeVisible();
     await patientPage.reload();
     await expect(patientPage.getByText('Thuốc mô phỏng')).toBeVisible();
     const approved = (await (await patient.request.get(`${api}/v1/medications/patients/${patientId}`)).json()).plans[0];

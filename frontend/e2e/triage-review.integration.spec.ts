@@ -1,10 +1,12 @@
 import { test, expect } from '@playwright/test';
 import { execFileSync } from 'child_process';
+import fs from 'fs';
 import path from 'path';
 
 const api = `http://127.0.0.1:${process.env.TRIAGE_E2E_API_PORT || 8108}`;
 const runDir = process.env.TRIAGE_E2E_DB_DIR!;
-const python = path.resolve(__dirname, '../../.venv/Scripts/python.exe');
+const winPython = path.resolve(__dirname, '../../.venv/Scripts/python.exe');
+const python = process.env.PYTHON_BIN || (process.platform === 'win32' && fs.existsSync(winPython) ? winPython : 'python3');
 const inspector = path.resolve(__dirname, '../../tests/triage_e2e_inspect.py');
 const finalMessage = 'Vui lòng liên hệ cơ sở y tế để được khám sớm.';
 
@@ -112,6 +114,13 @@ test('real patient UI, verified nurse UI, API and isolated SQLite', async ({ bro
     expect(stored.audit[0].created_at).toBe(stored.case.reviewed_at);
     await expect(nursePage.getByRole('region', { name: 'Báo cáo kiểm toán' })).toContainText('1/1 ca khác đề xuất (100.0%)');
     await expect(nursePage.getByRole('region', { name: 'Báo cáo kiểm toán' })).toContainText('Gold red-flag v1: 0/');
+    const finalAuditRes = await nurse.request.get(`${api}/v1/triage/audit/report`);
+    expect(finalAuditRes.status()).toBe(200);
+    const finalAuditText = JSON.stringify(await finalAuditRes.json());
+    expect(finalAuditText).not.toContain('requester_id');
+    expect(finalAuditText).not.toContain('patient_id');
+    expect(finalAuditText).not.toContain('tê chân, mắt mờ');
+    expect(finalAuditText).not.toContain(finalMessage);
     expect((await patient.request.get(`${api}/v1/triage/audit/report`)).status()).toBe(403);
     await patientPage.reload();
     await patientPage.getByRole('heading', { name: 'Phân luồng triệu chứng' }).locator('..').getByRole('button', { name: 'Mở' }).click();

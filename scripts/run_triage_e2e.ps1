@@ -1,3 +1,4 @@
+param([string]$Spec = '', [string]$Grep = '')
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $frontend = Join-Path $root 'frontend'
@@ -9,6 +10,7 @@ $env:TRIAGE_E2E_API_PORT = '8108'
 $env:TRIAGE_E2E_WEB_PORT = '3108'
 $env:TRIAGE_E2E_EXTERNAL_SERVERS = '1'
 $env:NEXT_PUBLIC_API_URL = 'http://127.0.0.1:8108'
+$env:NEXT_TEST_DIST_DIR = '.next-triage-e2e'
 $env:FRONTEND_URL = 'http://127.0.0.1:3108'
 
 foreach ($port in @(8108, 3108)) {
@@ -40,7 +42,11 @@ try {
     }
     Push-Location $frontend
     try {
-        & npm.cmd run test:e2e -- --config=playwright.triage-integration.config.ts
+        if ($Spec) {
+            if ($Grep) { & npm.cmd run test:e2e -- $Spec --config=playwright.triage-integration.config.ts --workers=1 --timeout=300000 --grep $Grep } else { & npm.cmd run test:e2e -- $Spec --config=playwright.triage-integration.config.ts --workers=1 --timeout=120000 }
+        } else {
+            & npm.cmd run test:e2e -- --config=playwright.triage-integration.config.ts
+        }
         $testExit = $LASTEXITCODE
     } finally { Pop-Location }
     if ($testExit -ne 0) { throw "Playwright exit code: $testExit" }

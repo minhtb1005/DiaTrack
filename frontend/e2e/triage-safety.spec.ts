@@ -25,3 +25,23 @@ test('triage shows exact scope refusal and emergency action', async ({ page }) =
   await input.press('Enter');
   await expect(page.getByRole('link', { name: 'Gọi 115' }).last()).toBeVisible();
 });
+
+test('bookings UI displays empty-slot notice without fabricating slots', async ({ page }) => {
+  await page.route('**/v1/auth/me', route => route.fulfill({ json: {
+    id: 'book_user', username: 'book_user', role: 'user', diabetes_type: 'type2', is_active: true,
+  }}));
+  await page.route('**/v1/bookings/suggest', route => route.fulfill({ json: {
+    emergency: false,
+    specialty_code: 'Endocrinology_Complication',
+    specialty: 'Biến chứng ĐTĐ',
+    confidence: 0.9,
+    needs_human: false,
+    source: 'docs/project_requirements.json#projects.258-booking',
+    suggestions: [],
+  }}));
+  await page.goto('/bookings');
+  await page.getByLabel('Nhu cầu khám').fill('khám mắt do đái tháo đường');
+  await page.getByRole('button', { name: 'Tìm lịch' }).click();
+  await expect(page.getByText('Hết lịch phù hợp, vui lòng chọn thời gian khác.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Giữ chỗ' })).toHaveCount(0);
+});

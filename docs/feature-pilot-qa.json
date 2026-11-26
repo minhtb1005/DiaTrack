@@ -1,8 +1,8 @@
 {
-  "limits": "Synthetic API and SQLite only. Clinical corpus preflight stubbed.",
-  "time": "2026-11-19T20:04:36+07:00",
-  "reviewer": "independent QA qa_mapping",
-  "result": "1 passed, 0 skipped, 128.09 s. A stored and retrieved a fasting 110 mg/dL reading with its timestamp. B received 403 for GET and POST. Invalid inputs received 422. The stored row and row count remained unchanged.",
+  "limits": "Synthetic API and SQLite. Corpus preflight mocked. Local focused run on HEAD 2b6f5ec plus the reviewed runner change, with selection narrowed to T01-AC02. JUnit: test-results/qa-recheck/glucose.xml.",
+  "time": "2026-11-21T05:20:10+07:00",
+  "reviewer": "independent QA recheck",
+  "result": "1 passed, 0 failed, 0 skipped, exit 0 (141.54 s). A stored and retrieved 110 mg/dL fasting with the expected owner and timestamp. B received 403 for GET and POST. Invalid inputs received 422. The persisted row and row count remained unchanged.",
   "reviewed_tests": {
     "T01-AC02": [
       "tests/test_api_diabetes.py::TestDiabetesAPI::test_glucose_110_roundtrip_and_ownership"
@@ -14,7 +14,7 @@
     "tests/test_api_diabetes.py": "c9cb3b818c909bce7221bb5461c50552a4f85690",
     "tests/__init__.py": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
     "pyproject.toml": "7e29d7e75a7ef0b95887ace63d3b1c4dc9c1480c",
-    "scripts/run_feature_pilot.py": "5fef7ff92ba474388e411e4de060a94b147a6501"
+    "scripts/run_feature_pilot.py": "033d410b7372c10273077e88027c07f7718f5216"
   },
   "approved": [
     "T01-AC02"

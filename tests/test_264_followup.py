@@ -35,7 +35,7 @@ def test_utc_measurement_uses_vietnam_calendar_day():
 
 
 def test_soap_report_does_not_infer_hba1c_or_treatment(temp_user, mock_openai):
-    now = datetime.now(timezone.utc).replace(hour=7, minute=0, second=0, microsecond=0)
+    now = datetime.now(timezone(timedelta(hours=7))).replace(hour=7, minute=0, second=0, microsecond=0)
     for offset, value in ((2, 100), (1, 110), (0, 120)):
         add_log(temp_user, value, measured_at=now - timedelta(days=offset), context="fasting")
     data = generate_soap(temp_user, days=3)

@@ -108,6 +108,41 @@ class TestDoctorPatients:
         assert failed.status_code == 503
         assert draft not in failed.text
 
+    def test_pending_review_skips_cache_and_memory_writes(self, temp_user, monkeypatch):
+        from types import SimpleNamespace
+        import src.chat.rag_pipeline as pipeline
+
+        mem_calls = []
+        cache_puts = []
+
+        monkeypatch.setattr(pipeline, "start_trace", lambda *a, **k: "trace-1")
+        monkeypatch.setattr(pipeline, "end_trace", lambda *a, **k: None)
+        monkeypatch.setattr(pipeline, "start_span", lambda *a, **k: "span-1")
+        monkeypatch.setattr(pipeline, "finish_span", lambda *a, **k: None)
+        monkeypatch.setattr(pipeline, "add_span_chunks", lambda *a, **k: None)
+        monkeypatch.setattr(pipeline, "validate_context_provenance", lambda *a, **k: None)
+        monkeypatch.setattr(pipeline, "maybe_inject_gho_stats", lambda q, ctx: ctx)
+        monkeypatch.setattr(pipeline, "_request_memories", lambda uid: ("st", "ep", "lt"))
+        monkeypatch.setattr(pipeline, "_build_memory_context", lambda q, m: [])
+        monkeypatch.setattr(pipeline, "_get_memory_stats", lambda m: {})
+        monkeypatch.setattr(pipeline, "detect_tone_and_temp", lambda q: ("diabetes", 0.2, None))
+        monkeypatch.setattr(pipeline, "_update_memories", lambda *a, **k: mem_calls.append(a))
+        monkeypatch.setattr(pipeline, "cache", SimpleNamespace(set=lambda *a, **k: cache_puts.append(a), stats=lambda: {}))
+        ctx = pipeline.ContextItem(source_id="WHO-HEARTS-D", content="Synthetic WHO text", score=0.9, page_numbers=[12])
+        monkeypatch.setattr(pipeline, "retrieve_context", lambda *a, **k: [ctx])
+        monkeypatch.setattr(pipeline, "rerank_contexts", lambda q, ctxs, top_n=3: ctxs)
+        monkeypatch.setattr(pipeline, "generate_answer", lambda inp, model=None: pipeline.LLMOutput(
+            answer="Bản nháp chờ duyệt.", cited_sources=[1], contexts=inp.contexts,
+        ))
+
+        pipeline.rag_chat("Diễn giải xu hướng đường huyết", user_id=temp_user, defer_publication=True)
+        assert mem_calls == []
+        assert cache_puts == []
+
+        pipeline.rag_chat("Diễn giải xu hướng đường huyết", user_id=temp_user, defer_publication=False)
+        assert len(mem_calls) == 1
+        assert cache_puts == []
+
     def test_spike_280_is_watch_not_critical(self, client: TestClient, make_user, doctor_user, iso_glucose):
         patient, token = make_user(role="user")
         _push(client, {"Authorization": f"Bearer {token}"}, patient["id"], 280, 0)

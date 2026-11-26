@@ -61,6 +61,8 @@ def main() -> None:
         test_manifest = run_dir / "corpus_provenance.json"
         test_manifest.write_text(json.dumps(manifest), encoding="utf-8")
         os.environ["NVIDIA_PDF_DB_DIR"] = str(target.parent)
+        import src.shared.config as config
+        config.NVIDIA_PDF_DB_DIR = target.parent
         # Relative memory stores stay in this disposable run, including reads.
         os.chdir(run_dir)
 
