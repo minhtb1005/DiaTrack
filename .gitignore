@@ -2,7 +2,9 @@
 .env
 data/*
 !data/raw/
+data/raw/*
 !data/raw/nutrition/
+data/raw/nutrition/*
 !data/raw/nutrition/foods/
 !data/raw/nutrition/foods/**
 embeddings/*

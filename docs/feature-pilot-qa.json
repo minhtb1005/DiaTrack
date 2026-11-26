@@ -1,6 +1,6 @@
 {
-  "time": "2026-11-26T21:55:00+07:00",
-  "reviewer": "independent QA subagents (3c343a68, 55383441, 94d9bd08) on 08653a0832da28e458a7c18704ce7000bdf77ebc",
+  "time": "2026-11-27T01:35:00+07:00",
+  "reviewer": "independent QA subagents (3c343a68, 55383441, 94d9bd08 on 08653a0; harness/CI audit a047b3a2 on e394d43bc7a85c113dbac9bcfed5c0797e37746d)",
   "result": "81/81 criteria approved across 19 affected done features (pytest 195 passed, mock E2E 10 passed, integration E2E 11 passed, live NVIDIA SOAP E2E 1 passed, frontend tsc/build passed).",
   "limits": "Isolated SQLite DBs and synthetic patient/corpus/nutrition data; pilot_fixture.py mocks corpus preflight in pytest. T04-AC04 secretless CI E2E uses _offline_e2e_rag in tests/triage_e2e_server.py (when TRIAGE_E2E_LIVE_RAG != 1) to feed real /v1/query -> HILT -> SQLite -> UI. T05-AC05 and T05-AC06 live NVIDIA chat calls (HTTP 200 OK + soap_generation mode=llm after key slot 1/3 403 rotation) were verified locally on 08653a0 (task-482.log); secretless CI runs fallback mode (No NVIDIA key).",
   "reviewed_tests": {
@@ -554,7 +554,7 @@
     "frontend/e2e/triage-safety.spec.ts": "b8c49f53a0ea01ac47ebee0890356b37a4533cbf",
     "frontend/lib": "afa0b42f9a874b05fa212a626ef2119aa2e38a2e",
     "pyproject.toml": "7e29d7e75a7ef0b95887ace63d3b1c4dc9c1480c",
-    "scripts/run_feature_pilot.py": "e2f8b87f7744cad3059973a9e5c080b4c8cf5233",
+    "scripts/run_feature_pilot.py": "10b360c86751348942f1dae81c57ce87abfabe33",
     "src": "0cc9ccd21aa59514809919375815c64872e6d1eb",
     "tests/conftest.py": "75ed3559f149d9471499c74744741b921da1767b",
     "tests/test_264_followup.py": "e41a97b1ae50b29d198ce85a3edf855986fc9cdd",
