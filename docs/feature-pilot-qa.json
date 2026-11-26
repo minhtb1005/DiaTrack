@@ -1,22 +1,668 @@
 {
-  "limits": "Synthetic API and SQLite. Corpus preflight mocked. Local focused run on HEAD 2b6f5ec plus the reviewed runner change, with selection narrowed to T01-AC02. JUnit: test-results/qa-recheck/glucose.xml.",
-  "time": "2026-11-21T05:20:10+07:00",
-  "reviewer": "independent QA recheck",
-  "result": "1 passed, 0 failed, 0 skipped, exit 0 (141.54 s). A stored and retrieved 110 mg/dL fasting with the expected owner and timestamp. B received 403 for GET and POST. Invalid inputs received 422. The persisted row and row count remained unchanged.",
+  "time": "2026-11-26T21:55:00+07:00",
+  "reviewer": "independent QA subagents (3c343a68, 55383441, 94d9bd08) on 08653a0832da28e458a7c18704ce7000bdf77ebc",
+  "result": "81/81 criteria approved across 19 affected done features (pytest 195 passed, mock E2E 10 passed, integration E2E 11 passed, live NVIDIA SOAP E2E 1 passed, frontend tsc/build passed).",
+  "limits": "Isolated SQLite DBs and synthetic patient/corpus/nutrition data; pilot_fixture.py mocks corpus preflight in pytest. T04-AC04 secretless CI E2E uses _offline_e2e_rag in tests/triage_e2e_server.py (when TRIAGE_E2E_LIVE_RAG != 1) to feed real /v1/query -> HILT -> SQLite -> UI. T05-AC05 and T05-AC06 live NVIDIA chat calls (HTTP 200 OK + soap_generation mode=llm after key slot 1/3 403 rotation) were verified locally on 08653a0 (task-482.log); secretless CI runs fallback mode (No NVIDIA key).",
   "reviewed_tests": {
+    "T01-AC01": [
+      "tests/test_glucose_tracker.py::test_classify_via_helpers",
+      "tests/test_glucose_tracker.py::test_single_reading_message_does_not_diagnose",
+      "tests/test_glucose_tracker.py::TestClassifyGlucose::test_non_alert_value_has_no_diagnostic_band",
+      "tests/test_glucose_tracker.py::TestClassifyGlucose::test_raised_alert_is_context_independent",
+      "tests/test_glucose_tracker.py::TestClassifyGlucose::test_hypoglycemia",
+      "tests/test_glucose_tracker.py::TestClassifyGlucose::test_critical_high",
+      "tests/test_glucose_tracker.py::TestClassifyGlucose::test_no_legacy_band_labels",
+      "tests/test_glucose_tracker.py::TestClassifyGlucose::test_boundary_messages_never_recommend_changing_medication",
+      "tests/test_glucose_tracker.py::TestGlucoseStatsAndEscalation::test_add_and_stats",
+      "tests/test_glucose_tracker.py::TestGlucoseStatsAndEscalation::test_logs_per_week_kpi",
+      "tests/test_glucose_tracker.py::TestGlucoseStatsAndEscalation::test_escalation_critical",
+      "tests/test_glucose_tracker.py::TestGlucoseStatsAndEscalation::test_legacy_high_band_does_not_escalate",
+      "tests/test_glucose_tracker.py::TestGlucoseStatsAndEscalation::test_post_meal_message_does_not_apply_ogtt_diagnosis",
+      "tests/test_glucose_tracker.py::TestGlucoseStatsAndEscalation::test_no_escalation_when_no_alert",
+      "tests/test_glucose_tracker.py::TestGlucoseStatsAndEscalation::test_get_logs_limit",
+      "tests/test_glucose_tracker.py::TestGlucoseStatsAndEscalation::test_historical_stored_label_is_reclassified_on_read",
+      "tests/test_glucose_tracker.py::TestGlucoseStatsAndEscalation::test_get_logs_rebuilds_safety_message"
+    ],
     "T01-AC02": [
       "tests/test_api_diabetes.py::TestDiabetesAPI::test_glucose_110_roundtrip_and_ownership"
+    ],
+    "T01-AC03": [
+      "tests/test_api_diabetes.py::TestDiabetesAPI::test_glucose_110_roundtrip_and_ownership",
+      "tests/test_glucose_tracker.py::test_single_reading_message_does_not_diagnose"
+    ],
+    "T01-AC04": [
+      "tests/test_api_diabetes.py::TestDiabetesAPI::test_glucose_110_roundtrip_and_ownership"
+    ],
+    "T02-AC01": [
+      "tests/test_anomaly_detector.py::TestDetectSpike::test_scope_threshold_boundaries",
+      "tests/test_anomaly_detector.py::TestDetectSpike::test_spike_high_over_250",
+      "tests/test_anomaly_detector.py::TestDetectSpike::test_spike_low_under_70",
+      "tests/test_anomaly_detector.py::TestDetectSpike::test_no_spike_boundary",
+      "tests/test_anomaly_detector.py::TestDetectTrend::test_trend_cascade_10_15_pct_3_days",
+      "tests/test_anomaly_detector.py::TestDetectTrend::test_no_false_positive_increase_under_10pct",
+      "tests/test_anomaly_detector.py::TestDetectTrend::test_no_false_positive_missing_day",
+      "tests/test_anomaly_detector.py::TestDetectTrend::test_no_false_positive_non_fasting_ignored",
+      "tests/test_anomaly_detector.py::TestDetectTrend::test_group_by_day_uses_daily_avg",
+      "tests/test_anomaly_detector.py::TestDetectTrend::test_zero_guard_no_crash",
+      "tests/test_anomaly_detector.py::TestAnalyze::test_spike_wins_over_trend",
+      "tests/test_anomaly_detector.py::TestAnalyze::test_trend_returns_fqg",
+      "tests/test_anomaly_detector.py::TestAnalyze::test_none_no_fqg"
+    ],
+    "T02-AC02": [
+      "tests/test_api_diabetes.py::TestDiabetesAPI::test_glucose_urgent_boundaries"
+    ],
+    "T02-AC03": [
+      "tests/test_tasks_1_7_integration.py::test_tasks_1_2_glucose_boundaries_ownership_and_db",
+      "tests/test_anomaly_detector.py::TestDetectSpike::test_scope_threshold_boundaries"
+    ],
+    "T02-AC04": [
+      "tests/test_tasks_1_7_integration.py::test_tasks_1_2_glucose_boundaries_ownership_and_db"
+    ],
+    "T03-AC01": [
+      "tests/test_glucose_tracker.py::test_classify_via_helpers",
+      "tests/test_glucose_tracker.py::test_single_reading_message_does_not_diagnose",
+      "tests/test_glucose_tracker.py::TestClassifyGlucose::test_non_alert_value_has_no_diagnostic_band",
+      "tests/test_glucose_tracker.py::TestClassifyGlucose::test_raised_alert_is_context_independent",
+      "tests/test_glucose_tracker.py::TestClassifyGlucose::test_hypoglycemia",
+      "tests/test_glucose_tracker.py::TestClassifyGlucose::test_critical_high",
+      "tests/test_glucose_tracker.py::TestClassifyGlucose::test_no_legacy_band_labels",
+      "tests/test_glucose_tracker.py::TestClassifyGlucose::test_boundary_messages_never_recommend_changing_medication",
+      "tests/test_glucose_tracker.py::TestGlucoseStatsAndEscalation::test_add_and_stats",
+      "tests/test_glucose_tracker.py::TestGlucoseStatsAndEscalation::test_logs_per_week_kpi",
+      "tests/test_glucose_tracker.py::TestGlucoseStatsAndEscalation::test_escalation_critical",
+      "tests/test_glucose_tracker.py::TestGlucoseStatsAndEscalation::test_legacy_high_band_does_not_escalate",
+      "tests/test_glucose_tracker.py::TestGlucoseStatsAndEscalation::test_post_meal_message_does_not_apply_ogtt_diagnosis",
+      "tests/test_glucose_tracker.py::TestGlucoseStatsAndEscalation::test_no_escalation_when_no_alert",
+      "tests/test_glucose_tracker.py::TestGlucoseStatsAndEscalation::test_get_logs_limit",
+      "tests/test_glucose_tracker.py::TestGlucoseStatsAndEscalation::test_historical_stored_label_is_reclassified_on_read",
+      "tests/test_glucose_tracker.py::TestGlucoseStatsAndEscalation::test_get_logs_rebuilds_safety_message"
+    ],
+    "T03-AC03": [
+      "tests/test_scope_guard.py::test_out_of_scope_topics_share_exact_reply",
+      "tests/test_api_diabetes.py::TestDiabetesAPI::test_safeguard_out_of_scope_no_rag"
+    ],
+    "T04-AC01": [
+      "tests/test_doctor_patients.py::TestDoctorPatients::test_tracker_advice_waits_for_doctor_approval",
+      "tests/test_doctor_patients.py::TestDoctorPatients::test_spike_280_is_watch_not_critical",
+      "tests/test_doctor_patients.py::TestDoctorPatients::test_legacy_high_display_band_is_not_watch",
+      "tests/test_doctor_patients.py::TestDoctorPatients::test_401_no_token",
+      "tests/test_doctor_patients.py::TestDoctorPatients::test_403_user_role",
+      "tests/test_doctor_patients.py::TestDoctorPatients::test_demo_trend_does_not_raise_queue_priority",
+      "tests/test_doctor_patients.py::TestDoctorPatients::test_fail_open_one_user_broken",
+      "tests/test_doctor_patients.py::TestDoctorPatients::test_glucose_only_keys_no_email"
+    ],
+    "T04-AC02": [
+      "tests/test_tasks_1_7_integration.py::test_task_4_doctor_dashboard_reads_patient_logs_and_enforces_role",
+      "tests/test_doctor_patients.py::TestDoctorPatients::test_tracker_advice_waits_for_doctor_approval"
+    ],
+    "T04-AC03": [
+      "tests/test_doctor_patients.py::TestDoctorPatients::test_tracker_advice_waits_for_doctor_approval",
+      "tests/test_auth_hilt.py::test_review_publication_permissions_and_db",
+      "tests/test_tasks_1_7_integration.py::test_tasks_6_7_structured_and_emergency_before_scope",
+      "tests/test_doctor_patients.py::TestDoctorPatients::test_pending_review_skips_cache_and_memory_writes"
+    ],
+    "T04-AC04": [
+      "tests/test_tasks_1_7_integration.py::test_task_4_doctor_dashboard_reads_patient_logs_and_enforces_role",
+      "tests/test_doctor_patients.py::TestDoctorPatients::test_tracker_advice_waits_for_doctor_approval",
+      "tests/test_auth_hilt.py::test_review_publication_permissions_and_db"
+    ],
+    "T05-AC01": [
+      "tests/test_264_followup.py::test_missing_dates_are_explicit_and_never_filled",
+      "tests/test_264_followup.py::test_three_consecutive_days_describe_direction_with_log_sources",
+      "tests/test_264_followup.py::test_utc_measurement_uses_vietnam_calendar_day",
+      "tests/test_264_followup.py::test_soap_report_does_not_infer_hba1c_or_treatment",
+      "tests/test_264_followup.py::test_soap_api_exposes_coverage_without_hba1c_inference",
+      "tests/test_soap_summary.py::TestSoapSummary::test_rule_based_fallback_no_openai",
+      "tests/test_soap_summary.py::TestSoapSummary::test_logs_llm_mode_without_payload",
+      "tests/test_soap_summary.py::TestSoapSummary::test_empty_llm_content_falls_back_with_finish_reason",
+      "tests/test_soap_summary.py::TestSoapSummary::test_soap_audit_links_and_hba1c",
+      "tests/test_soap_summary.py::TestSoapSummary::test_soap_does_not_impose_unapproved_measurement_kpi",
+      "tests/test_soap_summary.py::TestSoapSummary::test_soap_no_logs",
+      "tests/test_soap_summary.py::TestSoapSummary::test_markdown_format",
+      "tests/test_soap_summary.py::TestSoapSummary::test_period_field",
+      "tests/test_soap_summary.py::TestSoapSummary::test_transcript_draft_marks_missing_and_keeps_plan_empty"
+    ],
+    "T05-AC02": [
+      "tests/test_264_followup.py::test_missing_dates_are_explicit_and_never_filled",
+      "tests/test_264_followup.py::test_three_consecutive_days_describe_direction_with_log_sources",
+      "tests/test_264_followup.py::test_utc_measurement_uses_vietnam_calendar_day",
+      "tests/test_264_followup.py::test_soap_report_does_not_infer_hba1c_or_treatment",
+      "tests/test_264_followup.py::test_soap_api_exposes_coverage_without_hba1c_inference"
+    ],
+    "T05-AC03": [
+      "tests/test_264_followup.py::test_missing_dates_are_explicit_and_never_filled",
+      "tests/test_264_followup.py::test_soap_api_exposes_coverage_without_hba1c_inference",
+      "tests/test_264_followup.py::test_soap_report_does_not_infer_hba1c_or_treatment"
+    ],
+    "T05-AC05": [
+      "tests/test_soap_summary.py::TestSoapSummary::test_logs_llm_mode_without_payload",
+      "tests/test_soap_summary.py::TestSoapSummary::test_soap_api_logs_llm_mode_and_cors_preflight"
+    ],
+    "T05-AC06": [
+      "tests/test_soap_summary.py::TestSoapSummary::test_logs_llm_mode_without_payload",
+      "tests/test_soap_summary.py::TestSoapSummary::test_empty_llm_content_falls_back_with_finish_reason",
+      "tests/test_soap_summary.py::TestSoapSummary::test_soap_api_logs_llm_mode_and_cors_preflight"
+    ],
+    "T08-AC01": [
+      "tests/test_triage_monitor.py::TestTrailingTag::test_segment_exact_true",
+      "tests/test_triage_monitor.py::TestTrailingTag::test_substring_not_enough",
+      "tests/test_triage_monitor.py::TestTrailingTag::test_old_notes_untagged",
+      "tests/test_triage_monitor.py::TestTrailingTag::test_triage_source_tags_tail",
+      "tests/test_triage_monitor.py::TestTrailingTag::test_long_body_keeps_tag",
+      "tests/test_triage_monitor.py::TestTrailingTag::test_followup_default_untagged",
+      "tests/test_triage_monitor.py::TestTriageEventsPure::test_excerpt_capped_200",
+      "tests/test_triage_monitor.py::TestTriageEventsPure::test_filters_and_pagination",
+      "tests/test_triage_monitor.py::TestTriageEventsEndpoint::test_401_no_token",
+      "tests/test_triage_monitor.py::TestTriageEventsEndpoint::test_403_user_role",
+      "tests/test_triage_monitor.py::TestTriageEventsEndpoint::test_200_admin_paged"
+    ],
+    "T08-AC03": [
+      "tests/test_triage_handoff.py::test_unverified_nurse_and_other_patient_cannot_read_or_decide",
+      "tests/test_triage_audit.py::test_audit_report_separates_reviewer_disagreement_and_red_flags",
+      "tests/test_triage.py::TestEndpoint::test_structured_critical_glucose_alerts_immediately"
+    ],
+    "T10-AC01": [
+      "tests/test_triage_audit.py::test_audit_report_separates_reviewer_disagreement_and_red_flags"
+    ],
+    "T10-AC02": [
+      "tests/test_triage_audit.py::test_audit_report_separates_reviewer_disagreement_and_red_flags"
+    ],
+    "T10-AC03": [
+      "tests/test_triage_audit.py::test_audit_report_separates_reviewer_disagreement_and_red_flags"
+    ],
+    "T10-AC04": [
+      "tests/test_triage_audit.py::test_audit_report_separates_reviewer_disagreement_and_red_flags"
+    ],
+    "T11-AC01": [
+      "tests/test_medications.py::test_approval_ownership_and_single_confirmation",
+      "tests/test_medications.py::test_invalid_schedule",
+      "tests/test_medications.py::test_future_and_unapproved_doses_rejected",
+      "tests/test_medications.py::test_doctor_stops_schedule_preserving_history",
+      "tests/test_medications.py::test_other_doctor_cannot_approve_or_stop_and_audit_is_preserved",
+      "tests/test_medications.py::test_due_reminder_is_outside_page_and_idempotent"
+    ],
+    "T11-AC02": [
+      "tests/test_medications.py::test_approval_ownership_and_single_confirmation",
+      "tests/test_medications.py::test_doctor_stops_schedule_preserving_history",
+      "tests/test_medications.py::test_other_doctor_cannot_approve_or_stop_and_audit_is_preserved"
+    ],
+    "T11-AC03": [
+      "tests/test_medications.py::test_approval_ownership_and_single_confirmation",
+      "tests/test_medications.py::test_doctor_stops_schedule_preserving_history",
+      "tests/test_medications.py::test_other_doctor_cannot_approve_or_stop_and_audit_is_preserved",
+      "tests/test_medications.py::test_no_ai_or_patient_dose_modification_endpoint"
+    ],
+    "T11-AC04": [
+      "tests/test_medications.py::test_approval_ownership_and_single_confirmation",
+      "tests/test_medications.py::test_doctor_stops_schedule_preserving_history",
+      "tests/test_medications.py::test_other_doctor_cannot_approve_or_stop_and_audit_is_preserved"
+    ],
+    "T13-AC01": [
+      "tests/test_medications.py::test_approval_ownership_and_single_confirmation",
+      "tests/test_medications.py::test_invalid_schedule",
+      "tests/test_medications.py::test_future_and_unapproved_doses_rejected",
+      "tests/test_medications.py::test_doctor_stops_schedule_preserving_history",
+      "tests/test_medications.py::test_other_doctor_cannot_approve_or_stop_and_audit_is_preserved",
+      "tests/test_medications.py::test_due_reminder_is_outside_page_and_idempotent",
+      "tests/test_medication_adherence.py::test_doctor_sees_exact_adherence_and_glucose_without_dose_inference"
+    ],
+    "T13-AC02": [
+      "tests/test_medication_adherence.py::test_doctor_sees_exact_adherence_and_glucose_without_dose_inference",
+      "tests/test_medication_adherence.py::test_empty_period_and_other_doctor_plan_isolation"
+    ],
+    "T13-AC03": [
+      "tests/test_medication_adherence.py::test_doctor_sees_exact_adherence_and_glucose_without_dose_inference",
+      "tests/test_medication_adherence.py::test_empty_period_and_other_doctor_plan_isolation"
+    ],
+    "T13-AC04": [
+      "tests/test_medication_adherence.py::test_doctor_sees_exact_adherence_and_glucose_without_dose_inference",
+      "tests/test_medication_adherence.py::test_empty_period_and_other_doctor_plan_isolation"
+    ],
+    "T15-AC01": [
+      "tests/test_soap_summary.py::TestSoapSummary::test_rule_based_fallback_no_openai",
+      "tests/test_soap_summary.py::TestSoapSummary::test_logs_llm_mode_without_payload",
+      "tests/test_soap_summary.py::TestSoapSummary::test_empty_llm_content_falls_back_with_finish_reason",
+      "tests/test_soap_summary.py::TestSoapSummary::test_soap_audit_links_and_hba1c",
+      "tests/test_soap_summary.py::TestSoapSummary::test_soap_does_not_impose_unapproved_measurement_kpi",
+      "tests/test_soap_summary.py::TestSoapSummary::test_soap_no_logs",
+      "tests/test_soap_summary.py::TestSoapSummary::test_markdown_format",
+      "tests/test_soap_summary.py::TestSoapSummary::test_period_field",
+      "tests/test_soap_summary.py::TestSoapSummary::test_transcript_draft_marks_missing_and_keeps_plan_empty"
+    ],
+    "T15-AC02": [
+      "tests/test_soap_summary.py::TestSoapSummary::test_soap_audit_links_and_hba1c",
+      "tests/test_soap_summary.py::TestSoapSummary::test_soap_no_logs",
+      "tests/test_soap_summary.py::TestSoapSummary::test_transcript_draft_marks_missing_and_keeps_plan_empty"
+    ],
+    "T15-AC03": [
+      "tests/test_soap_summary.py::TestSoapSummary::test_soap_audit_links_and_hba1c",
+      "tests/test_soap_summary.py::TestSoapSummary::test_soap_no_logs",
+      "tests/test_soap_summary.py::TestSoapSummary::test_transcript_draft_marks_missing_and_keeps_plan_empty",
+      "tests/test_soap_summary.py::TestSoapSummary::test_soap_draft_links_all_sections_and_resists_diagnosis_bait"
+    ],
+    "T15-AC04": [
+      "tests/test_soap_summary.py::TestSoapSummary::test_soap_audit_links_and_hba1c",
+      "tests/test_soap_summary.py::TestSoapSummary::test_soap_no_logs",
+      "tests/test_soap_summary.py::TestSoapSummary::test_transcript_draft_marks_missing_and_keeps_plan_empty",
+      "tests/test_soap_summary.py::TestSoapSummary::test_soap_draft_links_all_sections_and_resists_diagnosis_bait"
+    ],
+    "T15-AC05": [
+      "tests/test_soap_summary.py::TestSoapSummary::test_soap_audit_links_and_hba1c",
+      "tests/test_soap_summary.py::TestSoapSummary::test_soap_no_logs",
+      "tests/test_soap_summary.py::TestSoapSummary::test_transcript_draft_marks_missing_and_keeps_plan_empty"
+    ],
+    "T16-AC01": [
+      "tests/test_soap_approval.py::test_doctor_edits_signs_and_final_is_immutable"
+    ],
+    "T16-AC02": [
+      "tests/test_soap_approval.py::test_doctor_edits_signs_and_final_is_immutable"
+    ],
+    "T16-AC03": [
+      "tests/test_soap_approval.py::test_doctor_edits_signs_and_final_is_immutable"
+    ],
+    "T16-AC04": [
+      "tests/test_soap_approval.py::test_doctor_edits_signs_and_final_is_immutable"
+    ],
+    "T16-AC05": [
+      "tests/test_soap_approval.py::test_doctor_edits_signs_and_final_is_immutable"
+    ],
+    "T17-AC01": [
+      "tests/test_soap_review.py::test_review_has_reference_checks_diff_and_audit"
+    ],
+    "T17-AC02": [
+      "tests/test_soap_review.py::test_review_has_reference_checks_diff_and_audit"
+    ],
+    "T17-AC03": [
+      "tests/test_soap_review.py::test_review_has_reference_checks_diff_and_audit"
+    ],
+    "T17-AC04": [
+      "tests/test_soap_review.py::test_review_has_reference_checks_diff_and_audit"
+    ],
+    "T19-AC01": [
+      "tests/test_nutrition_profile.py::test_profile_is_private_and_allergy_blocks_food"
+    ],
+    "T19-AC02": [
+      "tests/test_nutrition_profile.py::test_profile_is_private_and_allergy_blocks_food"
+    ],
+    "T19-AC03": [
+      "tests/test_nutrition_profile.py::test_profile_is_private_and_allergy_blocks_food"
+    ],
+    "T19-AC04": [
+      "tests/test_nutrition_profile.py::test_profile_is_private_and_allergy_blocks_food"
+    ],
+    "T20-AC01": [
+      "tests/test_nutrition.py::test_oi_example_matches_spec",
+      "tests/test_nutrition.py::test_com_trang_co_ve_gl_cao",
+      "tests/test_nutrition.py::test_mon_khong_gi_giu_khau_phan",
+      "tests/test_nutrition.py::test_validator_catches_bad_sugars",
+      "tests/test_nutrition.py::test_lookup_finds_foods_both_directions",
+      "tests/test_meal_plan.py::test_meal_plan_has_scaled_sourced_values_and_unknown_is_not_invented"
+    ],
+    "T20-AC02": [
+      "tests/test_meal_plan.py::test_meal_plan_has_scaled_sourced_values_and_unknown_is_not_invented",
+      "tests/test_meal_review.py::test_expert_approves_and_meal_log_links_only_explicit_glucose"
+    ],
+    "T20-AC03": [
+      "tests/test_meal_plan.py::test_meal_plan_has_scaled_sourced_values_and_unknown_is_not_invented"
+    ],
+    "T20-AC04": [
+      "tests/test_meal_plan.py::test_meal_plan_has_scaled_sourced_values_and_unknown_is_not_invented"
+    ],
+    "T21-AC01": [
+      "tests/test_meal_review.py::test_expert_approves_and_meal_log_links_only_explicit_glucose"
+    ],
+    "T21-AC02": [
+      "tests/test_meal_review.py::test_expert_approves_and_meal_log_links_only_explicit_glucose"
+    ],
+    "T21-AC03": [
+      "tests/test_meal_review.py::test_expert_approves_and_meal_log_links_only_explicit_glucose"
+    ],
+    "T21-AC04": [
+      "tests/test_meal_review.py::test_expert_approves_and_meal_log_links_only_explicit_glucose"
+    ],
+    "T23-AC01": [
+      "tests/test_triage.py::TestRedFlag::test_groups_accented",
+      "tests/test_triage.py::TestRedFlag::test_groups_unaccented",
+      "tests/test_triage.py::TestRedFlag::test_no_false_positive",
+      "tests/test_triage.py::TestRedFlag::test_structured_number_alert_before_scope",
+      "tests/test_triage.py::TestRedFlag::test_out_of_scope_exact_reply",
+      "tests/test_triage.py::TestRedFlag::test_lone_co_mu_fires_muon_kham_safe",
+      "tests/test_triage.py::TestRedFlag::test_short_circuit_no_nlu_call",
+      "tests/test_triage.py::TestRedFlag::test_short_circuit_no_import",
+      "tests/test_triage.py::TestRedFlag::test_audit_append",
+      "tests/test_triage.py::TestSlots::test_seed_strings_open_days",
+      "tests/test_triage.py::TestSlots::test_cross_check_availability",
+      "tests/test_triage.py::TestSlots::test_busy_deterministic_hashlib",
+      "tests/test_triage.py::TestSlots::test_exclusion_t4_is_wednesday",
+      "tests/test_triage.py::TestSlots::test_complication_chain_single_doctor",
+      "tests/test_triage.py::TestSlots::test_unknown_doctor_fallback",
+      "tests/test_triage.py::TestEndpoint::test_structured_questions_and_review_only_proposal",
+      "tests/test_triage.py::TestEndpoint::test_structured_critical_glucose_alerts_immediately",
+      "tests/test_triage.py::TestEndpoint::test_complication_acceptance",
+      "tests/test_triage.py::TestEndpoint::test_unaccented_full_path",
+      "tests/test_triage.py::TestEndpoint::test_missing_info",
+      "tests/test_triage.py::TestEndpoint::test_anonymous_zero_db_writes",
+      "tests/test_triage.py::TestEndpoint::test_multi_intent",
+      "tests/test_triage.py::TestEndpoint::test_no_key_deterministic",
+      "tests/test_triage.py::TestEndpoint::test_notes_truncated",
+      "tests/test_triage.py::TestTriageAuthGate::test_unauthenticated_with_user_id_zero_writes",
+      "tests/test_triage.py::TestTriageAuthGate::test_user_role_cannot_write_to_other_user",
+      "tests/test_triage.py::TestTriageAuthGate::test_own_id_dual_write",
+      "tests/test_triage.py::TestTriageAuthGate::test_booking_suggestion_uses_roster_and_red_flags_never_get_slots"
+    ],
+    "T23-AC02": [
+      "tests/test_triage.py::TestTriageAuthGate::test_booking_suggestion_uses_roster_and_red_flags_never_get_slots"
+    ],
+    "T23-AC03": [
+      "tests/test_triage.py::TestTriageAuthGate::test_booking_suggestion_uses_roster_and_red_flags_never_get_slots"
+    ],
+    "T23-AC04": [
+      "tests/test_triage.py::TestTriageAuthGate::test_booking_suggestion_uses_roster_and_red_flags_never_get_slots",
+      "tests/test_booking_confirmation.py::test_suggest_returns_empty_when_all_slots_occupied"
+    ],
+    "T24-AC01": [
+      "tests/test_booking_confirmation.py::test_hold_confirm_then_coordinator_approves_and_slot_is_unique"
+    ],
+    "T24-AC02": [
+      "tests/test_booking_confirmation.py::test_hold_confirm_then_coordinator_approves_and_slot_is_unique"
+    ],
+    "T24-AC03": [
+      "tests/test_booking_confirmation.py::test_hold_confirm_then_coordinator_approves_and_slot_is_unique",
+      "tests/test_booking_confirmation.py::test_unauthorized_approve_and_red_flag_hold_rejected"
+    ],
+    "T24-AC04": [
+      "tests/test_booking_confirmation.py::test_hold_confirm_then_coordinator_approves_and_slot_is_unique",
+      "tests/test_booking_confirmation.py::test_concurrent_holds_keep_one_slot"
+    ],
+    "T24-AC05": [
+      "tests/test_booking_confirmation.py::test_hold_confirm_then_coordinator_approves_and_slot_is_unique",
+      "tests/test_triage.py::TestTriageAuthGate::test_booking_suggestion_uses_roster_and_red_flags_never_get_slots"
+    ],
+    "T25-AC01": [
+      "tests/test_booking_reschedule.py::test_reschedule_needs_approval_and_reminder_needs_consent",
+      "tests/test_booking_reschedule.py::test_reminder_is_not_sent_outside_24_hour_window",
+      "tests/test_booking_reschedule.py::test_reschedule_parent_must_be_owned_and_approved"
+    ],
+    "T25-AC02": [
+      "tests/test_booking_reschedule.py::test_reschedule_needs_approval_and_reminder_needs_consent",
+      "tests/test_booking_reschedule.py::test_reminder_is_not_sent_outside_24_hour_window",
+      "tests/test_booking_reschedule.py::test_reschedule_parent_must_be_owned_and_approved"
+    ],
+    "T25-AC03": [
+      "tests/test_booking_reschedule.py::test_reschedule_needs_approval_and_reminder_needs_consent",
+      "tests/test_booking_reschedule.py::test_reminder_is_not_sent_outside_24_hour_window",
+      "tests/test_booking_reschedule.py::test_reschedule_parent_must_be_owned_and_approved"
+    ],
+    "T25-AC04": [
+      "tests/test_booking_reschedule.py::test_reschedule_needs_approval_and_reminder_needs_consent",
+      "tests/test_booking_reschedule.py::test_reminder_is_not_sent_outside_24_hour_window",
+      "tests/test_booking_reschedule.py::test_reschedule_parent_must_be_owned_and_approved"
+    ],
+    "T26-AC01": [
+      "tests/test_booking_audit.py::test_dashboard_is_aggregate_and_low_confidence_goes_to_human"
+    ],
+    "T26-AC02": [
+      "tests/test_booking_audit.py::test_dashboard_is_aggregate_and_low_confidence_goes_to_human",
+      "tests/test_booking_audit.py::test_dashboard_counts_exact_schema_and_routing_accuracy"
+    ],
+    "T26-AC03": [
+      "tests/test_booking_audit.py::test_dashboard_is_aggregate_and_low_confidence_goes_to_human",
+      "tests/test_booking_audit.py::test_dashboard_counts_exact_schema_and_routing_accuracy"
+    ],
+    "T26-AC04": [
+      "tests/test_booking_audit.py::test_dashboard_is_aggregate_and_low_confidence_goes_to_human",
+      "tests/test_booking_audit.py::test_dashboard_counts_exact_schema_and_routing_accuracy"
+    ]
+  },
+  "reviewed_browser": {
+    "T01-AC04": [
+      "frontend/e2e/tasks-1-7-live.spec.ts::patient tracker saves a reading through the real API and reloads it"
+    ],
+    "T02-AC02": [
+      "frontend/e2e/tracker.spec.ts::critical submit shows red banner and locks chat",
+      "frontend/e2e/tracker.spec.ts::spike above 250 below 300 shows warning without emergency lock"
+    ],
+    "T02-AC03": [
+      "frontend/e2e/tasks-1-7-live.spec.ts::tracker displays real API safety classifications at every boundary"
+    ],
+    "T02-AC04": [
+      "frontend/e2e/tasks-1-7-live.spec.ts::tracker displays real API safety classifications at every boundary"
+    ],
+    "T03-AC02": [
+      "frontend/e2e/tracker.spec.ts::multiple days appear in chart summary and original log links",
+      "frontend/e2e/tracker.spec.ts::explain trend calls RAG and shows answer",
+      "frontend/e2e/tracker.spec.ts::due reminders persist and appear when tracker opens"
+    ],
+    "T03-AC03": [
+      "frontend/e2e/tracker.spec.ts::explain trend calls RAG and shows answer",
+      "frontend/e2e/tracker.spec.ts::trend explanation hides answers whose source has no valid page metadata",
+      "frontend/e2e/tracker.spec.ts::trend explanation hides answers whose source has no file_name or source_id"
+    ],
+    "T03-AC04": [
+      "frontend/e2e/tasks-1-7-live.spec.ts::tracker renders fixed-day real readings, DB-backed trend links, and local-only reminders",
+      "frontend/e2e/tracker.spec.ts::explain trend calls RAG and shows answer",
+      "frontend/e2e/tracker.spec.ts::trend explanation hides answers whose source has no valid page metadata"
+    ],
+    "T04-AC02": [
+      "frontend/e2e/tasks-1-7-live.spec.ts::verified doctor sees real patient readings while patients cannot open the dashboard",
+      "frontend/e2e/tracker.spec.ts::tracker hides draft while doctor review is pending"
+    ],
+    "T04-AC03": [
+      "frontend/e2e/tracker.spec.ts::tracker hides draft while doctor review is pending",
+      "frontend/e2e/patient-experience.spec.ts::patient Q&A hides unapproved answer and offers review history"
+    ],
+    "T04-AC04": [
+      "frontend/e2e/tasks-1-7-live.spec.ts::verified doctor sees real patient readings while patients cannot open the dashboard",
+      "frontend/e2e/tasks-1-7-live.spec.ts::tracker RAG interpretation stays hidden until verified doctor approves in UI and DB",
+      "frontend/e2e/tracker.spec.ts::tracker hides draft while doctor review is pending",
+      "frontend/e2e/patient-experience.spec.ts::patient Q&A hides unapproved answer and offers review history"
+    ],
+    "T05-AC02": [
+      "frontend/e2e/tasks-1-7-live.spec.ts::previsit report preserves a fixed missing day and matches JSON, Markdown, and SQLite"
+    ],
+    "T05-AC04": [
+      "frontend/e2e/tasks-1-7-live.spec.ts::previsit report preserves a fixed missing day and matches JSON, Markdown, and SQLite"
+    ],
+    "T05-AC05": [
+      "frontend/e2e/tasks-1-7-live.spec.ts::previsit report preserves a fixed missing day and matches JSON, Markdown, and SQLite"
+    ],
+    "T05-AC06": [
+      "frontend/e2e/tasks-1-7-live.spec.ts::previsit report preserves a fixed missing day and matches JSON, Markdown, and SQLite"
+    ],
+    "T08-AC02": [
+      "frontend/e2e/triage-review.integration.spec.ts::real patient UI, verified nurse UI, API and isolated SQLite"
+    ],
+    "T08-AC03": [
+      "frontend/e2e/triage-review.integration.spec.ts::real patient UI, verified nurse UI, API and isolated SQLite"
+    ],
+    "T08-AC04": [
+      "frontend/e2e/triage-review.integration.spec.ts::real patient UI, verified nurse UI, API and isolated SQLite"
+    ],
+    "T10-AC02": [
+      "frontend/e2e/triage-review.integration.spec.ts::real patient UI, verified nurse UI, API and isolated SQLite"
+    ],
+    "T10-AC03": [
+      "frontend/e2e/triage-review.integration.spec.ts::real patient UI, verified nurse UI, API and isolated SQLite"
+    ],
+    "T10-AC04": [
+      "frontend/e2e/triage-review.integration.spec.ts::real patient UI, verified nurse UI, API and isolated SQLite"
+    ],
+    "T11-AC04": [
+      "frontend/e2e/medications.integration.spec.ts::doctor creates, approves and stops a plan; patient sees only approved history"
+    ],
+    "T13-AC04": [
+      "frontend/e2e/medications.integration.spec.ts::doctor creates, approves and stops a plan; patient sees only approved history"
+    ],
+    "T15-AC04": [
+      "frontend/e2e/care-workflows.integration.spec.ts::SOAP audio to signed PDF keeps evidence, review, diff and audit"
+    ],
+    "T15-AC05": [
+      "frontend/e2e/care-workflows.integration.spec.ts::SOAP audio to signed PDF keeps evidence, review, diff and audit"
+    ],
+    "T16-AC04": [
+      "frontend/e2e/care-workflows.integration.spec.ts::SOAP audio to signed PDF keeps evidence, review, diff and audit"
+    ],
+    "T16-AC05": [
+      "frontend/e2e/care-workflows.integration.spec.ts::SOAP audio to signed PDF keeps evidence, review, diff and audit"
+    ],
+    "T17-AC02": [
+      "frontend/e2e/care-workflows.integration.spec.ts::SOAP audio to signed PDF keeps evidence, review, diff and audit"
+    ],
+    "T17-AC04": [
+      "frontend/e2e/care-workflows.integration.spec.ts::SOAP audio to signed PDF keeps evidence, review, diff and audit"
+    ],
+    "T19-AC02": [
+      "frontend/e2e/care-workflows.integration.spec.ts::nutrition scenarios use sourced approved version for grocery list"
+    ],
+    "T19-AC04": [
+      "frontend/e2e/care-workflows.integration.spec.ts::nutrition scenarios use sourced approved version for grocery list"
+    ],
+    "T20-AC04": [
+      "frontend/e2e/care-workflows.integration.spec.ts::nutrition scenarios use sourced approved version for grocery list"
+    ],
+    "T21-AC04": [
+      "frontend/e2e/care-workflows.integration.spec.ts::nutrition scenarios use sourced approved version for grocery list"
+    ],
+    "T23-AC04": [
+      "frontend/e2e/care-workflows.integration.spec.ts::booking source, contention, reschedule, reminder and coordination persist end to end",
+      "frontend/e2e/triage-safety.spec.ts::bookings UI displays empty-slot notice without fabricating slots"
+    ],
+    "T24-AC04": [
+      "frontend/e2e/care-workflows.integration.spec.ts::booking source, contention, reschedule, reminder and coordination persist end to end"
+    ],
+    "T24-AC05": [
+      "frontend/e2e/care-workflows.integration.spec.ts::booking source, contention, reschedule, reminder and coordination persist end to end"
+    ],
+    "T25-AC04": [
+      "frontend/e2e/care-workflows.integration.spec.ts::booking source, contention, reschedule, reminder and coordination persist end to end"
+    ],
+    "T26-AC04": [
+      "frontend/e2e/care-workflows.integration.spec.ts::booking source, contention, reschedule, reminder and coordination persist end to end"
     ]
   },
   "reviewed_files": {
-    "src": "94fa991d0e3b59c479687c9aff28baa4da21ae9c",
-    "tests/conftest.py": "75ed3559f149d9471499c74744741b921da1767b",
-    "tests/test_api_diabetes.py": "c9cb3b818c909bce7221bb5461c50552a4f85690",
-    "tests/__init__.py": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "docs/project_requirements.json": "e2ee8042bd4ca442928ecbc9d86a8c698edbe7eb",
+    "feature_list.json": "375919b13d542e230acd2fa2e49b917c15bc99f2",
+    "frontend/app": "6589e0c8f038aeffa9db8bafbc3defed8f199919",
+    "frontend/components": "ca373e4f9fce65bbb73c94f794380f82f2ba0449",
+    "frontend/e2e/care-workflows.integration.spec.ts": "60856ab27b65ffe6a4325196149418891cfd29b2",
+    "frontend/e2e/medications.integration.spec.ts": "1cf0a6aaaf3a2e3f61e02da312eb8880eeda4054",
+    "frontend/e2e/patient-experience.spec.ts": "88c0532a8bafcc00935ee5f95e79b5d10463582f",
+    "frontend/e2e/tasks-1-7-live.spec.ts": "c74673a2c57e04c5c754c6a91ee707f0140f6ea5",
+    "frontend/e2e/tracker.spec.ts": "40da789f1fe6b63f06dea3122e6c9b6b3936d857",
+    "frontend/e2e/triage-review.integration.spec.ts": "54a13e211c7ff828b273af591165666580a5414c",
+    "frontend/e2e/triage-safety.spec.ts": "b8c49f53a0ea01ac47ebee0890356b37a4533cbf",
+    "frontend/lib": "afa0b42f9a874b05fa212a626ef2119aa2e38a2e",
     "pyproject.toml": "7e29d7e75a7ef0b95887ace63d3b1c4dc9c1480c",
-    "scripts/run_feature_pilot.py": "033d410b7372c10273077e88027c07f7718f5216"
+    "scripts/run_feature_pilot.py": "e2f8b87f7744cad3059973a9e5c080b4c8cf5233",
+    "src": "0cc9ccd21aa59514809919375815c64872e6d1eb",
+    "tests/conftest.py": "75ed3559f149d9471499c74744741b921da1767b",
+    "tests/test_264_followup.py": "e41a97b1ae50b29d198ce85a3edf855986fc9cdd",
+    "tests/test_anomaly_detector.py": "7cc37032bd94cf92a911cf4abc4e4686d83cadd7",
+    "tests/test_api_diabetes.py": "c9cb3b818c909bce7221bb5461c50552a4f85690",
+    "tests/test_auth_hilt.py": "b16cbfbfad14fd47725bab3224a9f59025908091",
+    "tests/test_booking_audit.py": "0f0564bcb21b9cb7e3c7901d9441fc04b5c13508",
+    "tests/test_booking_confirmation.py": "5a1bc506de8dd0401f388322ed40c23189f5ff5f",
+    "tests/test_booking_reschedule.py": "9abfcc9777d1d8ef5cb326b826a1ec9742e012dd",
+    "tests/test_doctor_patients.py": "1ff70cbf552746ead3232509da821733e18802b1",
+    "tests/test_glucose_tracker.py": "2ad01dff88372bb0a6fb1b72b3f63cfad906344e",
+    "tests/test_meal_plan.py": "7595a7245b025fc01fbfb06dd527bfb4f14311cb",
+    "tests/test_meal_review.py": "e4f49062da57e974becf64fd84e3cd2c0a6a087e",
+    "tests/test_medication_adherence.py": "04203dc85a2b00da61ceefe5c65b7e81009a89b5",
+    "tests/test_medications.py": "fc81375e5ab3da3aaf1228a0b64ccbe085f0f356",
+    "tests/test_nutrition.py": "f07cc7b1df7c499518a8967789401e11cf6a9f5b",
+    "tests/test_nutrition_profile.py": "c881c7df799b7100070e668fdb457f61fd1f5b23",
+    "tests/test_scope_guard.py": "152bc39ede276bd454e34be44cfb758dc8c06994",
+    "tests/test_soap_approval.py": "f3e759a0fe509af151c7dcd399bfb1c09c4e14b3",
+    "tests/test_soap_review.py": "700bff2ec5dc2e47bc87301b44ff167a3c9cbbb6",
+    "tests/test_soap_summary.py": "e8e0c4b90ca17e22e0353d835bc176045ba02802",
+    "tests/test_tasks_1_7_integration.py": "87bf2750df0c428c9248b1a1ddef699eadf5d682",
+    "tests/test_triage.py": "2db786c2b9311a65404c42e4628508a9ccb47d95",
+    "tests/test_triage_audit.py": "38db874b6196300f8725839c1c01e0f55a0af6b2",
+    "tests/test_triage_handoff.py": "c48736d4b1b13cc66bdc644bbc9c6945f6a1c088",
+    "tests/test_triage_monitor.py": "7b78d0a4bc44c58588a89167398abd0ba3384ca8"
   },
   "approved": [
-    "T01-AC02"
+    "T01-AC01",
+    "T01-AC02",
+    "T01-AC03",
+    "T01-AC04",
+    "T02-AC01",
+    "T02-AC02",
+    "T02-AC03",
+    "T02-AC04",
+    "T03-AC01",
+    "T03-AC02",
+    "T03-AC03",
+    "T03-AC04",
+    "T04-AC01",
+    "T04-AC02",
+    "T04-AC03",
+    "T04-AC04",
+    "T05-AC01",
+    "T05-AC02",
+    "T05-AC03",
+    "T05-AC04",
+    "T05-AC05",
+    "T05-AC06",
+    "T08-AC01",
+    "T08-AC02",
+    "T08-AC03",
+    "T08-AC04",
+    "T10-AC01",
+    "T10-AC02",
+    "T10-AC03",
+    "T10-AC04",
+    "T11-AC01",
+    "T11-AC02",
+    "T11-AC03",
+    "T11-AC04",
+    "T13-AC01",
+    "T13-AC02",
+    "T13-AC03",
+    "T13-AC04",
+    "T15-AC01",
+    "T15-AC02",
+    "T15-AC03",
+    "T15-AC04",
+    "T15-AC05",
+    "T16-AC01",
+    "T16-AC02",
+    "T16-AC03",
+    "T16-AC04",
+    "T16-AC05",
+    "T17-AC01",
+    "T17-AC02",
+    "T17-AC03",
+    "T17-AC04",
+    "T19-AC01",
+    "T19-AC02",
+    "T19-AC03",
+    "T19-AC04",
+    "T20-AC01",
+    "T20-AC02",
+    "T20-AC03",
+    "T20-AC04",
+    "T21-AC01",
+    "T21-AC02",
+    "T21-AC03",
+    "T21-AC04",
+    "T23-AC01",
+    "T23-AC02",
+    "T23-AC03",
+    "T23-AC04",
+    "T24-AC01",
+    "T24-AC02",
+    "T24-AC03",
+    "T24-AC04",
+    "T24-AC05",
+    "T25-AC01",
+    "T25-AC02",
+    "T25-AC03",
+    "T25-AC04",
+    "T26-AC01",
+    "T26-AC02",
+    "T26-AC03",
+    "T26-AC04"
   ]
 }
