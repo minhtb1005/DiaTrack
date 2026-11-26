@@ -1,0 +1,45 @@
+{
+ "food_id": "BEV010",
+ "names": {
+  "vi": "Cô nhắc (cồn 32 g)",
+  "en": "Cognac",
+  "aliases_vi": []
+ },
+ "category": "beverage",
+ "serving": {
+  "size_g": 250.0,
+  "description": "1 ly"
+ },
+ "nutrition_per_100g": {
+  "energy_kcal": 0.0,
+  "total_carbohydrate_g": 0.0,
+  "sugars_g": 0.0,
+  "dietary_fiber_g": 0.0,
+  "protein_g": 0.0,
+  "total_fat_g": 0.0
+ },
+ "glycemic": {
+  "gi": null,
+  "gi_tier": "na"
+ },
+ "diabetes_recommendation": {
+  "mild_g": 250.0,
+  "severe_g": 180.0,
+  "gl_std": null,
+  "gl_mild": null,
+  "gl_severe": null,
+  "choices_std": 0.0,
+  "choices_mild": 0.0,
+  "choices_severe": 0.0,
+  "notes": "cognac - glucid=0g, cồn nguyên chất, GI không áp dụng Số liệu tham khảo, có thể chênh lệch theo cách chế biến. Hỏi bác sĩ/dinh dưỡng viên cho khẩu phần cá nhân và theo dõi đường huyết."
+ },
+ "metadata": {
+  "source": [
+   "VN FCT 2007 mã 14002 (Cô nhắc (cồn 32 g)) (sugars: chưa có số liệu gốc)",
+   "GI: không áp dụng [na]"
+  ],
+  "is_local_vietnam": true,
+  "last_updated": "2026-10-06",
+  "review_flag": true
+ }
+}

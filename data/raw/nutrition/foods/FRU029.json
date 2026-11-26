@@ -1,0 +1,45 @@
+{
+ "food_id": "FRU029",
+ "names": {
+  "vi": "Gioi",
+  "en": "Ohia; Malaya roseapple",
+  "aliases_vi": []
+ },
+ "category": "fruit",
+ "serving": {
+  "size_g": 100.0,
+  "description": "1 phần"
+ },
+ "nutrition_per_100g": {
+  "energy_kcal": 16.0,
+  "total_carbohydrate_g": 3.2,
+  "sugars_g": 0.0,
+  "dietary_fiber_g": 2.9,
+  "protein_g": 0.4,
+  "total_fat_g": 0.3
+ },
+ "glycemic": {
+  "gi": 12.0,
+  "gi_tier": "proxy"
+ },
+ "diabetes_recommendation": {
+  "mild_g": 100.0,
+  "severe_g": 70.0,
+  "gl_std": 0.0,
+  "gl_mild": 0.0,
+  "gl_severe": 0.0,
+  "choices_std": 0.0,
+  "choices_mild": 0.0,
+  "choices_severe": 0.0,
+  "notes": "ổi - GI rất thấp, xơ cao GI thấp: lựa chọn tốt trong nhóm, vẫn giữ đúng khẩu phần. Số liệu tham khảo, có thể chênh lệch theo cách chế biến. Hỏi bác sĩ/dinh dưỡng viên cho khẩu phần cá nhân và theo dõi đường huyết."
+ },
+ "metadata": {
+  "source": [
+   "VN FCT 2007 mã 5018 (Gioi) (sugars: chưa có số liệu gốc)",
+   "GI: ước tính theo nhóm (cần duyệt) [proxy]"
+  ],
+  "is_local_vietnam": true,
+  "last_updated": "2026-10-06",
+  "review_flag": true
+ }
+}

@@ -3,7 +3,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from feature_status import validate, verify, git
+from feature_status import _format_failures, git, needs_acceptance, pilot_evidence, validate, verify
 
 ledger = json.loads(Path("feature_list.json").read_text(encoding="utf8"))
 sha = git("rev-parse", "HEAD")
@@ -149,6 +149,38 @@ class Gate(unittest.TestCase):
                 '</testsuite>'
             )
             verify(criterion, sha, report, None)
+
+    def test_needs_acceptance_matches_criteria_by_id_without_zip_truncation(self):
+        base_f = {
+            "id": "demo", "status": "done", "dependencies": [],
+            "use_cases": [{"id": "U1", "acceptance_criterion": "A1"}, {"id": "U2", "acceptance_criterion": "A2"}],
+            "acceptance_criteria": [
+                {"id": "A1", "tests": ["tests/test_a.py::test_1"], "checks": ["frontend_tsc"], "requires_qa": False},
+                {"id": "A2", "tests": ["tests/test_a.py::test_2"], "checks": ["frontend_build"], "requires_qa": False},
+            ],
+        }
+        # Inserting a criterion before existing ones must not mispair or truncate trailing ACs.
+        extended = copy.deepcopy(base_f)
+        extended["acceptance_criteria"].insert(
+            0, {"id": "A0", "tests": ["tests/test_a.py::test_0"], "checks": ["frontend_tsc"], "requires_qa": False}
+        )
+        self.assertTrue(needs_acceptance(base_f, extended, set()))
+        # Unchanged IDs do not re-trigger when status/contract/tests match.
+        self.assertFalse(needs_acceptance(base_f, copy.deepcopy(base_f), set()))
+
+    def test_qa_approved_pr_review_bypasses_local_hash_lock(self):
+        _, review, _, _ = pilot_evidence(sha, None, None, None, qa_approved=True)
+        self.assertIn("T01-AC02", review["approved"])
+        self.assertIn("T26-AC03", review["approved"])
+
+    def test_format_failures_adds_actionable_how_to_fix(self):
+        msg = _format_failures([
+            "T01-AC01: missing or stale report",
+            "T01-AC02: independent QA missing",
+        ])
+        self.assertIn("HOW TO FIX:", msg)
+        self.assertIn("run_feature_pilot.py", msg)
+        self.assertIn("QA_REVIEWERS", msg)
 
 
 if __name__ == "__main__":

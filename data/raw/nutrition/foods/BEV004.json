@@ -1,0 +1,45 @@
+{
+ "food_id": "BEV004",
+ "names": {
+  "vi": "Nước mía",
+  "en": "Sugarcane juice",
+  "aliases_vi": []
+ },
+ "category": "beverage",
+ "serving": {
+  "size_g": 300.0,
+  "description": "1 ly vừa"
+ },
+ "nutrition_per_100g": {
+  "energy_kcal": 60.0,
+  "total_carbohydrate_g": 15.0,
+  "dietary_fiber_g": 0.0,
+  "sugars_g": 14.0,
+  "protein_g": 0.0,
+  "total_fat_g": 0.0
+ },
+ "glycemic": {
+  "gi": 65.0,
+  "gi_tier": "proxy"
+ },
+ "diabetes_recommendation": {
+  "mild_g": 100.0,
+  "severe_g": 70.0,
+  "gl_std": 29.2,
+  "gl_mild": 9.8,
+  "gl_severe": 6.8,
+  "choices_std": 3.0,
+  "choices_mild": 1.0,
+  "choices_severe": 0.5,
+  "notes": "Đường gần như tinh khiết. Người tiểu đường nên tránh. Không uống khi đói. Số liệu tham khảo, có thể chênh lệch theo cách chế biến. Hỏi bác sĩ/dinh dưỡng viên cho khẩu phần cá nhân và theo dõi đường huyết."
+ },
+ "metadata": {
+  "source": [
+   "ước tính từ thành phần món (cần duyệt)",
+   "GI: Cane sugar rows [proxy]"
+  ],
+  "is_local_vietnam": true,
+  "last_updated": "2026-10-06",
+  "review_flag": true
+ }
+}

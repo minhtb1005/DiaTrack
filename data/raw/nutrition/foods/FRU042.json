@@ -1,0 +1,45 @@
+{
+ "food_id": "FRU042",
+ "names": {
+  "vi": "Mơ khô",
+  "en": "Apricot dried, unsulfured",
+  "aliases_vi": []
+ },
+ "category": "fruit",
+ "serving": {
+  "size_g": 100.0,
+  "description": "1 phần"
+ },
+ "nutrition_per_100g": {
+  "energy_kcal": 273.0,
+  "total_carbohydrate_g": 62.8,
+  "sugars_g": 53.44,
+  "dietary_fiber_g": 4.1,
+  "protein_g": 3.0,
+  "total_fat_g": 1.1
+ },
+ "glycemic": {
+  "gi": 57.0,
+  "gi_tier": "proxy"
+ },
+ "diabetes_recommendation": {
+  "mild_g": 50.0,
+  "severe_g": 50.0,
+  "gl_std": 33.5,
+  "gl_mild": 16.7,
+  "gl_severe": 16.7,
+  "choices_std": 4.0,
+  "choices_mild": 2.0,
+  "choices_severe": 2.0,
+  "notes": "mơ - GI trung bình Số liệu tham khảo, có thể chênh lệch theo cách chế biến. Hỏi bác sĩ/dinh dưỡng viên cho khẩu phần cá nhân và theo dõi đường huyết."
+ },
+ "metadata": {
+  "source": [
+   "VN FCT 2007 mã 5032 (Mơ khô)",
+   "GI: ước tính theo nhóm (cần duyệt) [proxy]"
+  ],
+  "is_local_vietnam": true,
+  "last_updated": "2026-10-06",
+  "review_flag": true
+ }
+}

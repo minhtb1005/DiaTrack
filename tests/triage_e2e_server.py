@@ -35,6 +35,9 @@ def main() -> None:
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
     from dotenv import load_dotenv
     load_dotenv(root / ".env")
+    if not os.environ.get("SECRET_KEY") or os.environ.get("SECRET_KEY") == "dev-secret-key-change-in-production-please-set-env":
+        import secrets
+        os.environ["SECRET_KEY"] = secrets.token_hex(32)
     os.environ["FRONTEND_URL"] = os.environ.get("TRIAGE_E2E_FRONTEND_URL", "http://127.0.0.1:3108")
     live_rag = os.environ.get("TRIAGE_E2E_LIVE_RAG") == "1"
     # Live RAG is opt-in; ordinary triage tests never call NVIDIA.
@@ -120,6 +123,10 @@ def main() -> None:
         _rag_pipeline.rag_chat = _offline_e2e_rag
         if "chat.rag_pipeline" in sys.modules:
             sys.modules["chat.rag_pipeline"].rag_chat = _offline_e2e_rag
+        import src.shared.corpus_provenance as _corpus_provenance
+        _corpus_provenance.validate_serving_index = lambda *a, **kw: {"status": "offline_e2e_skipped"}
+        if "shared.corpus_provenance" in sys.modules:
+            sys.modules["shared.corpus_provenance"].validate_serving_index = _corpus_provenance.validate_serving_index
     import uvicorn
     uvicorn.run(app, host="127.0.0.1",
                 port=int(os.environ.get("TRIAGE_E2E_API_PORT", "8108")), log_level="warning")

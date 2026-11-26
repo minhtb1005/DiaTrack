@@ -1,0 +1,45 @@
+{
+ "food_id": "TUB015",
+ "names": {
+  "vi": "Miến dong",
+  "en": "Vermicelli from Bermuda tuber",
+  "aliases_vi": []
+ },
+ "category": "tuber",
+ "serving": {
+  "size_g": 150.0,
+  "description": "1 củ/khúc vừa"
+ },
+ "nutrition_per_100g": {
+  "energy_kcal": 332.0,
+  "total_carbohydrate_g": 82.2,
+  "sugars_g": 0.0,
+  "dietary_fiber_g": 1.5,
+  "protein_g": 0.6,
+  "total_fat_g": 0.1
+ },
+ "glycemic": {
+  "gi": 65.0,
+  "gi_tier": "proxy"
+ },
+ "diabetes_recommendation": {
+  "mild_g": 50.0,
+  "severe_g": 50.0,
+  "gl_std": 78.7,
+  "gl_mild": 26.2,
+  "gl_severe": 26.2,
+  "choices_std": 8.0,
+  "choices_mild": 2.5,
+  "choices_severe": 2.5,
+  "notes": "dong riềng/arrowroot - tinh bột dễ gelatin hóa Số liệu tham khảo, có thể chênh lệch theo cách chế biến. Hỏi bác sĩ/dinh dưỡng viên cho khẩu phần cá nhân và theo dõi đường huyết."
+ },
+ "metadata": {
+  "source": [
+   "VN FCT 2007 mã 2015 (Miến dong) (sugars: chưa có số liệu gốc)",
+   "GI: ước tính theo nhóm (cần duyệt) [proxy]"
+  ],
+  "is_local_vietnam": true,
+  "last_updated": "2026-10-06",
+  "review_flag": true
+ }
+}

@@ -21,7 +21,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: |
           pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install pytest fastapi httpx bcrypt python-jose python-multipart python-dotenv openai requests pymupdf "transformers<5" "sentence-transformers<6" "langchain-chroma==0.2.6" "langchain-huggingface<1" "langchain-community==0.3.31" "langchain-openai==0.3.35"
+          pip install pytest fastapi "uvicorn[standard]" httpx bcrypt "python-jose[cryptography]" python-multipart python-dotenv faker openai requests pymupdf "transformers<5" "sentence-transformers<6" "langchain-chroma==0.2.6" "langchain-huggingface<1" "langchain-community==0.3.31" "langchain-openai==0.3.35"
       - run: |
           cd frontend
           npm ci
@@ -34,6 +34,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PRODUCT_REVIEWERS: ${{ vars.PRODUCT_REVIEWERS }}
+          QA_REVIEWERS: ${{ vars.QA_REVIEWERS }}
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |

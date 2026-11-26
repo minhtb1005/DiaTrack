@@ -1,6 +1,10 @@
 .venv/
 .env
 data/*
+!data/raw/
+!data/raw/nutrition/
+!data/raw/nutrition/foods/
+!data/raw/nutrition/foods/**
 embeddings/*
 src/__pycache__/
 src/models/__pycache__/

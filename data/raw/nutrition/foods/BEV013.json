@@ -1,0 +1,45 @@
+{
+ "food_id": "BEV013",
+ "names": {
+  "vi": "Nưịc cam tươi",
+  "en": "Orange juice, fresh",
+  "aliases_vi": []
+ },
+ "category": "beverage",
+ "serving": {
+  "size_g": 250.0,
+  "description": "1 ly"
+ },
+ "nutrition_per_100g": {
+  "energy_kcal": 23.0,
+  "total_carbohydrate_g": 4.5,
+  "sugars_g": 3.96,
+  "dietary_fiber_g": 0.2,
+  "protein_g": 0.7,
+  "total_fat_g": 0.2
+ },
+ "glycemic": {
+  "gi": 50.0,
+  "gi_tier": "table2"
+ },
+ "diabetes_recommendation": {
+  "mild_g": 250.0,
+  "severe_g": 180.0,
+  "gl_std": 5.4,
+  "gl_mild": 5.4,
+  "gl_severe": 3.9,
+  "choices_std": 0.5,
+  "choices_mild": 0.5,
+  "choices_severe": 0.5,
+  "notes": "nước cam tươi - orange juice fresh, Sydney table2 ~50 GI thấp: lựa chọn tốt trong nhóm, vẫn giữ đúng khẩu phần. Số liệu tham khảo, có thể chênh lệch theo cách chế biến. Hỏi bác sĩ/dinh dưỡng viên cho khẩu phần cá nhân và theo dõi đường huyết."
+ },
+ "metadata": {
+  "source": [
+   "VN FCT 2007 mã 14005 (Nước cam tươi)",
+   "GI: Sydney Int.Tables 2021 [table2]"
+  ],
+  "is_local_vietnam": true,
+  "last_updated": "2026-10-06",
+  "review_flag": true
+ }
+}

@@ -34,7 +34,7 @@ INTEGRATION_SPECS = {
 
 def _copy_if_exists(src: Path, dst: Path):
     if src.is_dir():
-        shutil.copytree(src, dst, ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(src, dst, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     elif src.is_file():
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(src, dst)
@@ -61,10 +61,10 @@ def _run_pytest(nodes: list[str], snapshot: str) -> int:
     PILOT_DIR.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as temp:
         workspace = Path(temp)
-        shutil.copytree(ROOT / "src", workspace / "src", ignore=shutil.ignore_patterns("__pycache__"))
-        shutil.copytree(ROOT / "tests", workspace / "tests", ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(ROOT / "src", workspace / "src", ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        shutil.copytree(ROOT / "tests", workspace / "tests", ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         _copy_if_exists(ROOT / "pyproject.toml", workspace / "pyproject.toml")
-        _copy_if_exists(ROOT / "scripts" / "nutrition", workspace / "scripts" / "nutrition")
+        _copy_if_exists(ROOT / "scripts", workspace / "scripts")
         _copy_if_exists(ROOT / "data" / "raw" / "nutrition" / "foods", workspace / "data" / "raw" / "nutrition" / "foods")
         _copy_if_exists(ROOT / "data" / "evaluation", workspace / "data" / "evaluation")
         _copy_if_exists(ROOT / "docs" / "project_requirements.json", workspace / "docs" / "project_requirements.json")
@@ -80,7 +80,8 @@ def _run_pytest(nodes: list[str], snapshot: str) -> int:
         )
         env = {key: os.environ[key] for key in ("PATH", "SystemRoot", "WINDIR", "COMSPEC", "LANG")
                if key in os.environ}
-        env.update(TMP=temp, TEMP=temp, TMPDIR=temp, USERPROFILE=temp, HOME=temp, MONITOR_SCHEDULER_DISABLE="true",
+        env.update(TMP=temp, TEMP=temp, TMPDIR=temp, USERPROFILE=temp, HOME=temp,
+                   PYTHONPATH=str(workspace), MONITOR_SCHEDULER_DISABLE="true",
                    PYTHON_DOTENV_DISABLED="1", PYTHONUTF8="1", PYTEST_DISABLE_PLUGIN_AUTOLOAD="1")
         result = subprocess.run(
             [sys.executable, "-m", "pytest", "-p", "pilot_fixture", *nodes, "-q", f"--junitxml={REPORT}"],
@@ -104,39 +105,46 @@ def _run_e2e(browsers: list[str], snapshot: str) -> int:
 
     xml_outputs: list[Path] = []
     exit_code = 0
-    with tempfile.TemporaryDirectory() as temp:
-        temp_path = Path(temp)
-        if mock_specs:
-            mock_xml = temp_path / "mock-e2e.xml"
-            env = os.environ.copy()
-            env["PLAYWRIGHT_JUNIT_OUTPUT_NAME"] = str(mock_xml)
-            rc = subprocess.run(
-                [npx_cmd, "playwright", "test", *[f"e2e/{s}" for s in mock_specs],
-                 "--config=playwright.config.ts", "--workers=1", "--reporter=junit", "-g", grep_pattern],
-                cwd=frontend_dir, env=env, check=False,
-            ).returncode
-            exit_code = exit_code or rc
-            xml_outputs.append(mock_xml)
+    tsconfig_clean = subprocess.run(
+        ["git", "diff", "--quiet", "--", "frontend/tsconfig.json"], cwd=ROOT, check=False,
+    ).returncode == 0
+    try:
+        with tempfile.TemporaryDirectory() as temp:
+            temp_path = Path(temp)
+            if mock_specs:
+                mock_xml = temp_path / "mock-e2e.xml"
+                env = os.environ.copy()
+                env["PLAYWRIGHT_JUNIT_OUTPUT_NAME"] = str(mock_xml)
+                rc = subprocess.run(
+                    [npx_cmd, "playwright", "test", *[f"e2e/{s}" for s in mock_specs],
+                     "--config=playwright.config.ts", "--workers=1", "--reporter=junit", "-g", grep_pattern],
+                    cwd=frontend_dir, env=env, check=False,
+                ).returncode
+                exit_code = exit_code or rc
+                xml_outputs.append(mock_xml)
 
-        if int_specs:
-            int_xml = temp_path / "int-e2e.xml"
-            db_dir = ROOT / "test-results" / "triage-e2e" / f"pilot-{os.getpid()}"
-            env = os.environ.copy()
-            env["PYTHON_BIN"] = sys.executable
-            env["TRIAGE_E2E_DB_DIR"] = str(db_dir)
-            env["TRIAGE_E2E_API_PORT"] = "8108"
-            env["NEXT_PUBLIC_API_URL"] = "http://127.0.0.1:8108"
-            env["PLAYWRIGHT_JUNIT_OUTPUT_NAME"] = str(int_xml)
-            rc = subprocess.run(
-                [npx_cmd, "playwright", "test", *[f"e2e/{s}" for s in int_specs],
-                 "--config=playwright.triage-integration.config.ts", "--workers=1", "--reporter=junit", "-g", grep_pattern],
-                cwd=frontend_dir, env=env, check=False,
-            ).returncode
-            exit_code = exit_code or rc
-            xml_outputs.append(int_xml)
+            if int_specs:
+                int_xml = temp_path / "int-e2e.xml"
+                db_dir = ROOT / "test-results" / "triage-e2e" / f"pilot-{os.getpid()}"
+                env = os.environ.copy()
+                env["PYTHON_BIN"] = sys.executable
+                env["TRIAGE_E2E_DB_DIR"] = str(db_dir)
+                env["TRIAGE_E2E_API_PORT"] = "8108"
+                env["NEXT_PUBLIC_API_URL"] = "http://127.0.0.1:8108"
+                env["PLAYWRIGHT_JUNIT_OUTPUT_NAME"] = str(int_xml)
+                rc = subprocess.run(
+                    [npx_cmd, "playwright", "test", *[f"e2e/{s}" for s in int_specs],
+                     "--config=playwright.triage-integration.config.ts", "--workers=1", "--reporter=junit", "-g", grep_pattern],
+                    cwd=frontend_dir, env=env, check=False,
+                ).returncode
+                exit_code = exit_code or rc
+                xml_outputs.append(int_xml)
 
-        if xml_outputs:
-            _merge_junit(xml_outputs, E2E_REPORT)
+            if xml_outputs:
+                _merge_junit(xml_outputs, E2E_REPORT)
+    finally:
+        if tsconfig_clean:
+            subprocess.run(["git", "checkout", "--", "frontend/tsconfig.json"], cwd=ROOT, check=False)
     if E2E_REPORT.is_file():
         E2E_REPORT.with_suffix(".xml.sha").write_text(snapshot + "\n", encoding="ascii")
     return exit_code
@@ -161,6 +169,24 @@ def _run_checks(checks: list[str], snapshot: str) -> int:
             rc = subprocess.run([npm_cmd, "run", "build"], cwd=frontend_dir, check=False).returncode
             results[chk] = "passed" if rc == 0 else "failed"
             exit_code = exit_code or rc
+        elif chk == "provenance_verify":
+            index_db = ROOT / "embeddings" / "pdf_db_nvidia_verified_20261102_v2" / "chroma.sqlite3"
+            if not index_db.is_file():
+                results[chk] = "missing_corpus_index"
+                exit_code = exit_code or 1
+            else:
+                rc = subprocess.run([sys.executable, str(ROOT / "scripts" / "audit_corpus_provenance.py")], cwd=ROOT, check=False).returncode
+                results[chk] = "passed" if rc == 0 else "failed"
+                exit_code = exit_code or rc
+        elif chk == "rag_benchmark":
+            index_dir = ROOT / "embeddings" / "pdf_db_nvidia_verified_20261102_v2"
+            if not index_dir.is_dir():
+                results[chk] = "missing_corpus_index"
+                exit_code = exit_code or 1
+            else:
+                rc = subprocess.run([sys.executable, str(ROOT / "scripts" / "benchmark_verified_index.py")], cwd=ROOT, check=False).returncode
+                results[chk] = "passed" if rc == 0 else "failed"
+                exit_code = exit_code or rc
         else:
             results[chk] = "not_run"
             exit_code = exit_code or 1

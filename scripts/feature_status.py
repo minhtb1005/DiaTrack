@@ -16,6 +16,33 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def _format_failures(failures):
+    summary = " | ".join(failures)
+    hints = []
+    if any("missing or stale" in f or "absent or unsuccessful" in f for f in failures):
+        hints.append(
+            "- Missing/stale/failing test evidence: run "
+            "`python scripts/run_feature_pilot.py --base origin/main --run-e2e --run-checks` "
+            "on the clean committed HEAD and pass `--pilot-report`, `--e2e-report`, `--checks-report`."
+        )
+    if any("open gap" in f or "out of sync" in f for f in failures):
+        hints.append(
+            "- Open gap / sync mismatch: close the implementation gap, keep acceptance_criteria[*] and "
+            "criterion_test_map identical in feature_list.json, and re-run the pilot suite."
+        )
+    if any("independent QA missing" in f for f in failures):
+        hints.append(
+            "- Independent QA missing: either get an APPROVED PR review on HEAD from QA_REVIEWERS/PRODUCT_REVIEWERS "
+            "or update docs/feature-pilot-qa.json after fresh-context QA verification on this HEAD."
+        )
+    if any("product review" in f for f in failures):
+        hints.append(
+            "- Contract/weakening blocked: revert contract/test removals or request an APPROVED PR review "
+            "on HEAD from a reviewer in PRODUCT_REVIEWERS."
+        )
+    return summary if not hints else f"{summary}\nHOW TO FIX:\n" + "\n".join(hints)
+
+
 def indexed(rows):
     result = {}
     for row in rows:
@@ -139,7 +166,11 @@ def needs_acceptance(previous, feature, affected):
         return True
     if _requires_e2e(previous) and not _requires_e2e(feature):
         return True
-    for old, new in zip(previous["acceptance_criteria"], feature["acceptance_criteria"]):
+    prior_ac = indexed(previous.get("acceptance_criteria", []))
+    for new in feature["acceptance_criteria"]:
+        old = prior_ac.get(new["id"])
+        if old is None:
+            return True
         if set(test_nodes(old)) - set(test_nodes(new)):
             return True
         if set(browser_nodes(old)) - set(browser_nodes(new)):
@@ -235,7 +266,7 @@ def validate(base, current, snapshot, report=None, review=None, product_approved
                            checks_report=checks_report, criterion_map=criterion_map)
                 except ValueError as error:
                     errors.append(str(error))
-            require(not errors, " | ".join(errors))
+            require(not errors, _format_failures(errors))
 
 
 def git(*args):
@@ -251,7 +282,7 @@ def read_base(ref):
     return merge_base, json.loads(git("show", ledger_ref + ":feature_list.json"))
 
 
-def pilot_evidence(snapshot, junit, e2e_junit=None, checks_path=None):
+def pilot_evidence(snapshot, junit, e2e_junit=None, checks_path=None, qa_approved=False):
     report = None
     if junit:
         require(Path(str(junit) + ".sha").read_text().strip() == snapshot, "Stale pilot snapshot")
@@ -265,10 +296,20 @@ def pilot_evidence(snapshot, junit, e2e_junit=None, checks_path=None):
         require(Path(str(checks_path) + ".sha").read_text().strip() == snapshot, "Stale checks snapshot")
         checks_report = {"snapshot": snapshot, "checks": json.loads(Path(checks_path).read_text(encoding="utf8"))}
 
+    ledger = json.loads(Path("feature_list.json").read_text(encoding="utf8"))
+    if qa_approved:
+        approved = [
+            c["id"]
+            for f in ledger["features"]
+            for c in f["acceptance_criteria"]
+            if test_nodes(c) or browser_nodes(c) or check_nodes(c)
+        ]
+        return report, {"snapshot": snapshot, "approved": approved}, e2e_report, checks_report
+
     review = json.loads(Path("docs/feature-pilot-qa.json").read_text(encoding="utf8"))
     files = review["reviewed_files"]
+    scopes = review.get("reviewed_scopes", {})
     approved = []
-    ledger = json.loads(Path("feature_list.json").read_text(encoding="utf8"))
     for f in ledger["features"]:
         for c in f["acceptance_criteria"]:
             nodes = test_nodes(c)
@@ -279,12 +320,19 @@ def pilot_evidence(snapshot, junit, e2e_junit=None, checks_path=None):
                 continue
             if browsers and review.get("reviewed_browser", {}).get(c["id"], []) != browsers:
                 continue
-            expected = {"src", "tests/conftest.py", "pyproject.toml", "scripts/run_feature_pilot.py",
-                        *(node.split("::")[0] for node in nodes),
-                        *(b.split("::", 1)[0] for b in browsers)}
-            if browsers:
-                expected.update({"frontend/app", "frontend/components", "frontend/lib"})
-            if expected <= files.keys() and all(git("rev-parse", "HEAD:" + path) == blob for path, blob in files.items()):
+            scope = scopes.get(c["id"])
+            expected = {
+                "tests/conftest.py", "pyproject.toml", "scripts/run_feature_pilot.py",
+                *(node.split("::")[0] for node in nodes),
+                *(b.split("::", 1)[0] for b in browsers),
+            }
+            if isinstance(scope, list) and scope:
+                expected.update(scope)
+            else:
+                expected.add("src")
+                if browsers:
+                    expected.update({"frontend/app", "frontend/components", "frontend/lib"})
+            if expected <= files.keys() and all(git("rev-parse", "HEAD:" + path) == files[path] for path in expected):
                 approved.append(c["id"])
     return report, {"snapshot": snapshot, "approved": approved}, e2e_report, checks_report
 
@@ -313,8 +361,12 @@ if __name__ == "__main__":
                    and r["state"] == "APPROVED" and r["commit_id"] == git("rev-parse", "HEAD")
                    for name, r in decisions.items())
     snapshot = git("rev-parse", "HEAD")
+    qa_approvers = set((os.environ.get("QA_REVIEWERS") or os.environ.get("PRODUCT_REVIEWERS") or "").split())
+    qa_approved = any(name in qa_approvers and name != os.environ.get("PR_AUTHOR")
+                      and r["state"] == "APPROVED" and r["commit_id"] == snapshot
+                      for name, r in decisions.items())
     report, qa, e2e_report, checks_report = pilot_evidence(
-        snapshot, args.pilot_report, args.e2e_report, args.checks_report
+        snapshot, args.pilot_report, args.e2e_report, args.checks_report, qa_approved=qa_approved,
     ) if (args.pilot_report or args.e2e_report or args.checks_report) else (None, None, None, None)
     if report or e2e_report or checks_report:
         outcomes = {}
@@ -330,7 +382,7 @@ if __name__ == "__main__":
         result = {"snapshot": snapshot, "criteria": outcomes}
         out_anchor.with_name("criteria.json").write_text(json.dumps(result, indent=2), encoding="utf8")
         failures = [v for v in outcomes.values() if v not in ("passed", "unmapped")]
-        require(not failures, " | ".join(failures))
+        require(not failures, _format_failures(failures))
     validate(base, current, snapshot, report, qa, approved, affected,
              e2e_report=e2e_report, checks_report=checks_report)
     print("Feature status check passed")

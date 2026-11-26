@@ -1,0 +1,45 @@
+{
+ "food_id": "SPC023",
+ "names": {
+  "vi": "Sốt mayonnaise",
+  "en": "Mayonnaise",
+  "aliases_vi": []
+ },
+ "category": "spice",
+ "serving": {
+  "size_g": 5.0,
+  "description": "1 thìa cà phê"
+ },
+ "nutrition_per_100g": {
+  "energy_kcal": 701.0,
+  "total_carbohydrate_g": 0.1,
+  "sugars_g": 0.1,
+  "dietary_fiber_g": 0.0,
+  "protein_g": 0.0,
+  "total_fat_g": 77.8
+ },
+ "glycemic": {
+  "gi": null,
+  "gi_tier": "na"
+ },
+ "diabetes_recommendation": {
+  "mild_g": 5.0,
+  "severe_g": 5.0,
+  "gl_std": null,
+  "gl_mild": null,
+  "gl_severe": null,
+  "choices_std": 0.0,
+  "choices_mild": 0.0,
+  "choices_severe": 0.0,
+  "notes": "sốt mayonnaise - glucid=0.1g, chất béo >77%, GI không áp dụng Số liệu tham khảo, có thể chênh lệch theo cách chế biến. Hỏi bác sĩ/dinh dưỡng viên cho khẩu phần cá nhân và theo dõi đường huyết."
+ },
+ "metadata": {
+  "source": [
+   "VN FCT 2007 mã 13023 (Sốt mayonnaise)",
+   "GI: không áp dụng [na]"
+  ],
+  "is_local_vietnam": true,
+  "last_updated": "2026-10-06",
+  "review_flag": true
+ }
+}

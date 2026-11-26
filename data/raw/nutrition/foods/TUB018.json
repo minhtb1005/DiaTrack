@@ -1,0 +1,45 @@
+{
+ "food_id": "TUB018",
+ "names": {
+  "vi": "Bột khoai riềng (bột đao)",
+  "en": "Canna edulis Ker, flour",
+  "aliases_vi": []
+ },
+ "category": "tuber",
+ "serving": {
+  "size_g": 150.0,
+  "description": "1 củ/khúc vừa"
+ },
+ "nutrition_per_100g": {
+  "energy_kcal": 337.0,
+  "total_carbohydrate_g": 84.1,
+  "sugars_g": 0.0,
+  "dietary_fiber_g": 1.5,
+  "protein_g": 0.2,
+  "total_fat_g": 0.0
+ },
+ "glycemic": {
+  "gi": 60.0,
+  "gi_tier": "proxy"
+ },
+ "diabetes_recommendation": {
+  "mild_g": 50.0,
+  "severe_g": 50.0,
+  "gl_std": 74.3,
+  "gl_mild": 24.8,
+  "gl_severe": 24.8,
+  "choices_std": 8.5,
+  "choices_mild": 3.0,
+  "choices_severe": 3.0,
+  "notes": "củ tinh bột - proxy trung bình Số liệu tham khảo, có thể chênh lệch theo cách chế biến. Hỏi bác sĩ/dinh dưỡng viên cho khẩu phần cá nhân và theo dõi đường huyết."
+ },
+ "metadata": {
+  "source": [
+   "VN FCT 2007 mã 2018 (Bột khoai riềng (bột đao)) (sugars: chưa có số liệu gốc)",
+   "GI: ước tính theo nhóm (cần duyệt) [proxy]"
+  ],
+  "is_local_vietnam": true,
+  "last_updated": "2026-10-06",
+  "review_flag": true
+ }
+}
