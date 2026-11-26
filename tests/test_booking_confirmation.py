@@ -46,12 +46,30 @@ def test_concurrent_holds_keep_one_slot(client, make_user):
     assert rows[0]["patient_id"] in (first["id"], second["id"])
 
 
-def test_suggest_returns_empty_when_all_slots_occupied(client, make_user, monkeypatch):
-    import src.scheduling.booking_router as booking_router
-
+def test_suggest_returns_empty_when_all_slots_occupied(client, make_user):
     _, token = make_user()
-    monkeypatch.setattr(booking_router, "_available_suggestions", lambda _code: [])
-    res = client.post("/v1/bookings/suggest", json={"need": "khám mắt do đái tháo đường"}, headers=headers(token))
+    need = "khám mắt do đái tháo đường"
+    for _ in range(40):
+        res = client.post("/v1/bookings/suggest", json={"need": need}, headers=headers(token))
+        assert res.status_code == 200
+        body = res.json()
+        if not body["suggestions"]:
+            break
+        for doctor in body["suggestions"]:
+            for slot in doctor["slots"]:
+                held = client.post(
+                    "/v1/bookings/hold",
+                    json={
+                        "specialty": body["specialty_code"],
+                        "doctor_id": doctor["doctor_id"],
+                        "slot_date": slot["date"],
+                        "slot_time": slot["time"],
+                        "source": body["source"],
+                    },
+                    headers=headers(token),
+                )
+                assert held.status_code == 200, held.text
+    res = client.post("/v1/bookings/suggest", json={"need": need}, headers=headers(token))
     assert res.status_code == 200
     body = res.json()
     assert body["emergency"] is False

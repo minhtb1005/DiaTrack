@@ -521,3 +521,76 @@ with sqlite3.connect(sys.argv[1]) as c:
     await otherContext.close();
   }
 });
+
+test('tracker RAG interpretation stays hidden until verified doctor approves in UI and DB', async ({ browser, page }) => {
+  await signInPatient(page);
+  const doctorContext = await browser.newContext();
+  const otherContext = await browser.newContext();
+  const nurseContext = await browser.newContext();
+  try {
+    const other = await doctorContext.newPage();
+    const otherUser = await signInPatient(other);
+    const nursePage = await nurseContext.newPage();
+    await signInThroughUi(nursePage, 'triage_nurse', 'Nurse@12345');
+
+    await page.goto('/tracker');
+    await page.getByLabel('Giá trị (mg/dL)').fill('165');
+    const glucoseSaved = page.waitForResponse(r => r.url().endsWith('/v1/glucose') && r.request().method() === 'POST');
+    await page.getByTestId('tracker-save').click();
+    expect((await glucoseSaved).ok()).toBeTruthy();
+
+    const queryPromise = page.waitForResponse(r => r.url().endsWith('/v1/query') && r.request().method() === 'POST');
+    await page.getByTestId('trend-explain').click();
+    const queryResp = await queryPromise;
+    expect(queryResp.ok()).toBeTruthy();
+    const queryJson = await queryResp.json();
+    expect(queryJson.status).toBe('pending_review');
+    expect(queryJson.review_id).toBeTruthy();
+    expect(JSON.stringify(queryJson)).not.toContain('SYNTHETIC_DRAFT_DO_NOT_LEAK');
+
+    const reviewId = String(queryJson.review_id);
+    await expect(page.getByText(/Câu hỏi đang được chuyên gia xem lại/)).toBeVisible();
+    await expect(page.locator('main')).not.toContainText('SYNTHETIC_DRAFT_DO_NOT_LEAK');
+
+    await page.goto('/my/reviews');
+    await expect(page.getByTestId(`review-${reviewId}`)).toContainText('Đang chờ bác sĩ duyệt; bản nháp chưa được công bố.');
+    await expect(page.locator('main')).not.toContainText('SYNTHETIC_DRAFT_DO_NOT_LEAK');
+
+    const meReviews = await page.request.get(`${api}/v1/reviews/me`);
+    expect(meReviews.ok()).toBeTruthy();
+    expect(await meReviews.text()).not.toContain('SYNTHETIC_DRAFT_DO_NOT_LEAK');
+    expect((await other.request.get(`${api}/v1/reviews/${reviewId}`)).status()).toBe(403);
+    expect((await other.request.post(`${api}/v1/reviews/${reviewId}/decide`, { data: { decision: 'approved' } })).status()).toBe(403);
+    expect((await page.request.post(`${api}/v1/reviews/${reviewId}/decide`, { data: { decision: 'approved' } })).status()).toBe(403);
+    expect((await nursePage.request.post(`${api}/v1/reviews/${reviewId}/decide`, { data: { decision: 'approved' } })).status()).toBe(403);
+    expect(otherUser.id).toBeTruthy();
+
+    const doctorPage = await otherContext.newPage();
+    await signInThroughUi(doctorPage, 'care_doctor', 'Doctor@12345');
+    await doctorPage.goto('/expert/queue');
+    await doctorPage.getByTestId(`review-${reviewId}`).click();
+    await expect(doctorPage.locator('main')).toContainText('SYNTHETIC_DRAFT_DO_NOT_LEAK');
+    const finalAnswer = 'Bác sĩ đã duyệt: tiếp tục theo dõi đường huyết và trao đổi mục tiêu cá nhân trong lần tái khám; liên hệ cơ sở y tế ngay nếu dưới 70 hoặc từ 300 mg/dL trở lên.';
+    await doctorPage.locator('#review-final-answer').fill(finalAnswer);
+    const decidePromise = doctorPage.waitForResponse(r => r.url().includes(`/v1/reviews/${reviewId}/decide`) && r.request().method() === 'POST');
+    await doctorPage.getByRole('button', { name: 'Duyệt có sửa (revised)' }).click();
+    expect((await decidePromise).ok()).toBeTruthy();
+
+    await page.reload();
+    await expect(page.getByTestId(`review-${reviewId}`)).toContainText(finalAnswer);
+    await expect(page.locator('main')).not.toContainText('SYNTHETIC_DRAFT_DO_NOT_LEAK');
+
+    const runDir = process.env.TRIAGE_E2E_DB_DIR;
+    if (runDir) {
+      const dbState = JSON.parse(execFileSync(pythonBin(), ['-c',
+        'import sqlite3,json,sys\nwith sqlite3.connect(sys.argv[1]) as c:\n rev=c.execute("SELECT status,final_answer FROM review_requests WHERE id=?",(sys.argv[2],)).fetchone()\n hist=c.execute("SELECT status,answer FROM query_history WHERE review_id=?",(sys.argv[2],)).fetchone()\n print(json.dumps({"rev":list(rev) if rev else None,"hist":list(hist) if hist else None}))',
+        path.join(runDir, 'auth.db'), reviewId], { encoding: 'utf8' }));
+      expect(dbState.rev).toEqual(['revised', finalAnswer]);
+      expect(dbState.hist).toEqual(['approved', finalAnswer]);
+    }
+  } finally {
+    await doctorContext.close();
+    await otherContext.close();
+    await nurseContext.close();
+  }
+});

@@ -1093,6 +1093,7 @@
           ],
           "browser": [
             "frontend/e2e/tasks-1-7-live.spec.ts::verified doctor sees real patient readings while patients cannot open the dashboard",
+            "frontend/e2e/tasks-1-7-live.spec.ts::tracker RAG interpretation stays hidden until verified doctor approves in UI and DB",
             "frontend/e2e/tracker.spec.ts::tracker hides draft while doctor review is pending",
             "frontend/e2e/patient-experience.spec.ts::patient Q&A hides unapproved answer and offers review history"
           ],
@@ -7785,6 +7786,7 @@
       ],
       "browser": [
         "frontend/e2e/tasks-1-7-live.spec.ts::verified doctor sees real patient readings while patients cannot open the dashboard",
+        "frontend/e2e/tasks-1-7-live.spec.ts::tracker RAG interpretation stays hidden until verified doctor approves in UI and DB",
         "frontend/e2e/tracker.spec.ts::tracker hides draft while doctor review is pending",
         "frontend/e2e/patient-experience.spec.ts::patient Q&A hides unapproved answer and offers review history"
       ],

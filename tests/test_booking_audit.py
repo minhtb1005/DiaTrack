@@ -39,7 +39,11 @@ def test_dashboard_counts_exact_schema_and_routing_accuracy(client, make_user):
     client.post("/v1/bookings/hold", json={"specialty": s_unclear["specialty_code"], "doctor_id": doc_u["doctor_id"], "slot_date": slot_u["date"], "slot_time": slot_u["time"], "source": s_unclear["source"], "confidence": s_unclear["confidence"]}, headers=headers(token))
 
     dash = client.get("/v1/bookings/coordination/dashboard", headers=headers(coord_token)).json()
-    assert set(dash.keys()) == {"workload", "approved_count", "sourced_specialty_rate", "needs_human", "pending", "source"}
+    assert set(dash.keys()) == {
+        "workload", "approved_count", "sourced_specialty_rate",
+        "needs_human", "pending", "source", "confidence_rule",
+    }
+    assert "< 0.6" in dash["confidence_rule"]
     assert dash["workload"] == {"approved": 1, "patient_confirmed": 1, "held": 1}
     assert dash["approved_count"] == 1
     assert dash["sourced_specialty_rate"] == 1.0
@@ -57,3 +61,5 @@ def test_dashboard_counts_exact_schema_and_routing_accuracy(client, make_user):
     for need, expected_code, expected_human in labeled:
         r = client.post("/v1/bookings/suggest", json={"need": need}, headers=headers(token)).json()
         assert (r["specialty_code"], r["needs_human"]) == (expected_code, expected_human)
+        assert "needs_human when confidence < 0.6" in r["confidence_rule"]
+        assert str(r["confidence"]) in r["confidence_rule"]

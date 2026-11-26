@@ -70,7 +70,20 @@ def suggest(payload: SuggestIn, user=Depends(get_current_user)):
     else:
         code, confidence = "Endocrinology_General", 0.4
     suggestions = _available_suggestions(code)
-    return {"emergency": False, "specialty_code": code, "specialty": SPECIALTY_MAP[code], "confidence": confidence, "needs_human": confidence < 0.6, "source": SOURCE, "suggestions": suggestions}
+    confidence_rule = (
+        f"{'keyword_match' if confidence >= 0.6 else 'fallback_no_specialty_keyword'} => confidence={confidence}; "
+        "needs_human when confidence < 0.6"
+    )
+    return {
+        "emergency": False,
+        "specialty_code": code,
+        "specialty": SPECIALTY_MAP[code],
+        "confidence": confidence,
+        "confidence_rule": confidence_rule,
+        "needs_human": confidence < 0.6,
+        "source": SOURCE,
+        "suggestions": suggestions,
+    }
 
 
 @router.get("/roster")
@@ -189,4 +202,12 @@ def dashboard(user=Depends(require_role("receptionist", "admin"))):
         sourced = c.execute("SELECT COUNT(*) FROM bookings WHERE status='approved' AND source=?", (SOURCE,)).fetchone()[0]
         human = [dict(r) for r in c.execute("SELECT id,specialty,doctor_id,slot_date,slot_time,status FROM bookings WHERE needs_human=1 ORDER BY created_at")]
         pending = [dict(r) for r in c.execute("SELECT id,specialty,doctor_id,slot_date,slot_time,status FROM bookings WHERE status='patient_confirmed' ORDER BY created_at")]
-    return {"workload": counts, "approved_count": approved, "sourced_specialty_rate": sourced / approved if approved else None, "needs_human": human, "pending": pending, "source": SOURCE}
+    return {
+        "workload": counts,
+        "approved_count": approved,
+        "sourced_specialty_rate": sourced / approved if approved else None,
+        "needs_human": human,
+        "pending": pending,
+        "source": SOURCE,
+        "confidence_rule": "keyword_match=0.9, fallback_no_specialty_keyword=0.4; needs_human when confidence < 0.6",
+    }

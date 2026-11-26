@@ -92,6 +92,34 @@ def main() -> None:
                 module.MANIFEST_PATH = test_manifest
                 module._manifest.cache_clear()
         assert src.shared.corpus_provenance.validate_serving_index()["chunks"] == 452
+    else:
+        # Offline isolated E2E: provide a synthetic RAG draft so real /v1/query -> HILT
+        # review queue -> SQLite -> doctor UI approval runs without external API keys.
+        import src.chat.rag_pipeline as _rag_pipeline
+
+        def _offline_e2e_rag(question: str, top_k: int = 5, user_id: str = "default_user",
+                             username: str | None = None, model: str | None = None, **kwargs):
+            return {
+                "raw_answer": {
+                    "answer": f"SYNTHETIC_DRAFT_DO_NOT_LEAK: Diễn giải nháp thử nghiệm cho '{question[:60]}'.",
+                    "cited_sources": [1],
+                },
+                "contexts": [{
+                    "source_id": 1,
+                    "dataset": "who_diabetes_synthetic",
+                    "page_numbers": [1],
+                    "content": "Tài liệu tham khảo thử nghiệm cho theo dõi đường huyết đái tháo đường týp 2.",
+                    "score": 0.91,
+                }],
+                "trace_id": None,
+                "prompt_version": "e2e-synthetic-v1",
+                "cache_hit": False,
+                "timings": {"total_ms": 1.0},
+            }
+
+        _rag_pipeline.rag_chat = _offline_e2e_rag
+        if "chat.rag_pipeline" in sys.modules:
+            sys.modules["chat.rag_pipeline"].rag_chat = _offline_e2e_rag
     import uvicorn
     uvicorn.run(app, host="127.0.0.1",
                 port=int(os.environ.get("TRIAGE_E2E_API_PORT", "8108")), log_level="warning")
