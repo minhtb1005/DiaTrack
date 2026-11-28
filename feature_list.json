@@ -2883,7 +2883,7 @@
       "project": "258-triage",
       "level": "Nâng cao",
       "description": "Phiếu bàn giao và giải thích có nguồn",
-      "status": "in_progress",
+      "status": "done",
       "priority": 9,
       "dependencies": [
         "task-6",
