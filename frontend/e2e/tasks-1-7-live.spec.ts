@@ -1,8 +1,15 @@
 import { test, expect } from './fixtures';
 import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
 import path from 'node:path';
 
-const api = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8101';
+const api = process.env.NEXT_PUBLIC_API_URL || `http://127.0.0.1:${process.env.TRIAGE_E2E_API_PORT || 8108}`;
+const vietnamDay = (offset = 0) => new Date(Date.now() + (7 * 60 + offset * 1440) * 60_000).toISOString().slice(0, 10);
+const pythonBin = () => {
+  if (process.env.PYTHON_BIN) return process.env.PYTHON_BIN;
+  const win = path.resolve(__dirname, '../../.venv/Scripts/python.exe');
+  return process.platform === 'win32' && fs.existsSync(win) ? win : 'python3';
+};
 
 async function signInPatient(page: any) {
   const username = `live_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
@@ -31,10 +38,15 @@ test('patient tracker saves a reading through the real API and reloads it', asyn
   await page.goto('/tracker');
   await expect(page.getByRole('heading', { name: 'Nhật ký đường huyết' })).toBeVisible();
   await page.getByLabel('Giá trị (mg/dL)').fill('110');
+  const savedResponse = page.waitForResponse(r => r.url().endsWith('/v1/glucose') && r.request().method() === 'POST');
   await page.getByTestId('tracker-save').click();
+  const savedJson = await (await savedResponse).json();
+  expect(savedJson.user_id).toBe(patient.id);
+  expect(savedJson.measured_at).toBeTruthy();
   await expect(page.getByRole('status')).toContainText('không xác nhận chỉ số đạt mục tiêu cá nhân', { timeout: 15000 });
   await page.reload();
-  await expect(page.locator('[id^="log-"]').filter({ hasText: '110 mg/dL' })).toBeVisible();
+  const logRow = page.locator(`#log-${savedJson.id}`);
+  await expect(logRow).toContainText('110 mg/dL');
   await page.getByLabel('Lần đo tiếp theo').fill('2026-01-01T07:00');
   await page.getByLabel('Lần tái khám tiếp theo').fill('2026-01-02T07:00');
   await page.getByRole('button', { name: 'Lưu lịch nhắc' }).click();
@@ -43,7 +55,21 @@ test('patient tracker saves a reading through the real API and reloads it', asyn
   await expect(page.getByText('Đã tới lịch tái khám.', { exact: false })).toBeVisible();
   const listed = await page.request.get(`${api}/v1/glucose/${patient.id}`);
   expect(listed.ok()).toBeTruthy();
-  expect((await listed.json()).logs.some((row: any) => row.value_mgdl === 110)).toBeTruthy();
+  const matched = (await listed.json()).logs.find((row: any) => row.id === savedJson.id);
+  expect(matched).toBeTruthy();
+  expect(matched.user_id).toBe(patient.id);
+  expect(matched.value_mgdl).toBe(110);
+  expect(Date.parse(matched.measured_at)).toBe(Date.parse(savedJson.measured_at));
+  expect(matched.context).toBe('fasting');
+  const runDir = process.env.TRIAGE_E2E_DB_DIR;
+  if (runDir) {
+    const dbRows = JSON.parse(execFileSync(pythonBin(), ['-c',
+      'import sqlite3,json,sys\nwith sqlite3.connect(sys.argv[1]) as c:\n c.row_factory=sqlite3.Row\n print(json.dumps([dict(r) for r in c.execute("SELECT id,user_id,value_mgdl,measured_at,context FROM glucose_logs WHERE id=?",(int(sys.argv[2]),)).fetchall()]))',
+      path.join(runDir, 'glucose.db'), String(savedJson.id)], { encoding: 'utf8' }));
+    expect(dbRows).toHaveLength(1);
+    expect(dbRows[0]).toMatchObject({ id: savedJson.id, user_id: patient.id, value_mgdl: 110, context: 'fasting' });
+    expect(Date.parse(dbRows[0].measured_at)).toBe(Date.parse(savedJson.measured_at));
+  }
   await page.goto('/previsit');
   await page.getByTestId('soap-json-btn').click();
   await expect(page.getByRole('heading', { name: 'Ngày chưa có bản ghi' })).toBeVisible({ timeout: 30000 });
@@ -53,10 +79,10 @@ test('patient tracker saves a reading through the real API and reloads it', asyn
 test('previsit report preserves a fixed missing day and matches JSON, Markdown, and SQLite', async ({ page }) => {
   const patient = await signInPatient(page);
   const fixedReadings = [
-    [100, '2026-10-30T07:00:00+07:00'],
-    [110, '2026-11-01T07:00:00+07:00'],
-    [120, '2026-11-02T07:00:00+07:00'],
-    [130, '2026-11-03T07:00:00+07:00'],
+    [100, `${vietnamDay(-4)}T07:00:00+07:00`],
+    [110, `${vietnamDay(-2)}T07:00:00+07:00`],
+    [120, `${vietnamDay(-1)}T07:00:00+07:00`],
+    [130, `${vietnamDay()}T07:00:00+07:00`],
   ] as const;
   const savedIds: number[] = [];
   for (const [value, measured_at] of fixedReadings) {
@@ -75,9 +101,9 @@ test('previsit report preserves a fixed missing day and matches JSON, Markdown, 
   const jsonHttp = await jsonResponse;
   expect(jsonHttp.ok()).toBeTruthy();
   const report = await jsonHttp.json();
-  expect(report.followup.period_start).toBe('2026-10-28');
-  expect(report.followup.period_end).toBe('2026-11-03');
-  expect(report.followup.missing_dates).toContain('2026-10-31');
+  expect(report.followup.period_start).toBe(vietnamDay(-6));
+  expect(report.followup.period_end).toBe(vietnamDay());
+  expect(report.followup.missing_dates).toContain(vietnamDay(-3));
   expect(report.followup.recorded_days).toBe(4);
   expect(report.followup.trend_projection.direction).toBe('up');
   expect(report.followup.trend_projection.basis_log_ids).toEqual(savedIds.slice(1));
@@ -88,7 +114,7 @@ test('previsit report preserves a fixed missing day and matches JSON, Markdown, 
   expect(report.soap.assessment).not.toMatch(/(?:đã|được|cho thấy)\s+đạt[^.]*mục tiêu/i);
 
   const followup = page.getByTestId('followup-report');
-  await expect(followup).toContainText('2026-10-31');
+  await expect(followup).toContainText(vietnamDay(-3));
   await expect(followup).toContainText('Tăng');
   for (const id of savedIds.slice(1)) await expect(followup.getByRole('link', { name: `Xem log #${id}` })).toBeVisible();
   const plan = page.getByTestId('soap-plan');
@@ -101,26 +127,26 @@ test('previsit report preserves a fixed missing day and matches JSON, Markdown, 
   expect(markdownHttp.ok()).toBeTruthy();
   const markdown = await markdownHttp.text();
   await expect(page.getByTestId('soap-markdown')).toHaveText(markdown);
-  expect(markdown).toContain('2026-10-31');
+  expect(markdown).toContain(vietnamDay(-3));
   expect(markdown).toContain('## P — Plan (Kế hoạch)\n\n');
   for (const id of savedIds.slice(1)) expect(markdown).toContain(`[Xem log #${id}]`);
   expect(markdown).not.toMatch(/HbA1c\s*(?:=|:|là)?\s*\d/i);
 
   const runDir = process.env.TRIAGE_E2E_DB_DIR!;
   const root = path.resolve(__dirname, '../..');
-  const dbRows = JSON.parse(execFileSync(path.join(root, '.venv/Scripts/python.exe'), ['-c',
+  const dbRows = JSON.parse(execFileSync(pythonBin(), ['-c',
     `import sqlite3,json,sys\nwith sqlite3.connect(sys.argv[1]) as c:\n c.row_factory=sqlite3.Row\n rows=c.execute("SELECT id,value_mgdl,measured_at FROM glucose_logs WHERE user_id=? ORDER BY measured_at",(sys.argv[2],)).fetchall()\n print(json.dumps([dict(r) for r in rows]))`,
     path.join(runDir, 'glucose.db'), patient.id], { encoding: 'utf8' }));
   expect(dbRows.map((row: any) => [row.id, row.value_mgdl, row.measured_at])).toEqual(
     savedIds.map((id, index) => [id, fixedReadings[index][0], fixedReadings[index][1]]));
-  expect(dbRows.some((row: any) => String(row.measured_at).startsWith('2026-10-31'))).toBe(false);
+  expect(dbRows.some((row: any) => String(row.measured_at).startsWith(vietnamDay(-3)))).toBe(false);
   await page.screenshot({ path: path.join(runDir, 'task-5-previsit.png'), fullPage: true });
 });
 
 test('tracker renders fixed-day real readings, DB-backed trend links, and local-only reminders', async ({ page }) => {
   const patient = await signInPatient(page);
   const savedIds: number[] = [];
-  for (const [value, measured_at] of [[110, '2026-11-01T07:00:00+07:00'], [140, '2026-11-02T07:00:00+07:00']] as const) {
+  for (const [value, measured_at] of [[110, `${vietnamDay(-2)}T07:00:00+07:00`], [140, `${vietnamDay(-1)}T07:00:00+07:00`]] as const) {
     const saved = await page.request.post(`${api}/v1/glucose`, {
       headers: { Authorization: `Bearer ${patient.token}` },
       data: { user_id: patient.id, value_mgdl: value, measured_at, context: 'fasting' },
@@ -157,7 +183,8 @@ test('tracker renders fixed-day real readings, DB-backed trend links, and local-
 test('tracker displays real API safety classifications at every boundary', async ({ page }) => {
   const patient = await signInPatient(page);
   await page.goto('/tracker');
-  for (const [value, classification] of [
+  const uiStatusByValue: Record<number, string> = {};
+  for (const [value] of [
     [69, 'low'], [70, 'no_alert'], [250, 'no_alert'],
     [251, 'alert_high'], [299, 'alert_high'], [300, 'critical'],
   ] as const) {
@@ -168,6 +195,7 @@ test('tracker displays real API safety classifications at every boundary', async
     await page.reload();
     await expect(page.locator('[id^="log-"]').filter({ hasText: `${value} mg/dL` })).toBeVisible({ timeout: 15000 });
     const message = page.getByRole('status');
+    uiStatusByValue[value] = (await message.textContent()) || '';
     if (value === 69 || value === 300) {
       await expect(page.getByTestId('critical-banner')).toBeVisible();
       await expect(message).toContainText('liên hệ cơ sở y tế ngay');
@@ -188,7 +216,22 @@ test('tracker displays real API safety classifications at every boundary', async
     const row = rows.find((item: any) => item.value_mgdl === value);
     expect(row?.classification).toBe(classification);
     expect(row?.message).toBeTruthy();
+    expect(uiStatusByValue[value]).toContain(row.message);
     expect(row?.message).not.toMatch(/(?<!không )tự đổi liều (thuốc|insulin)/i);
+  }
+  const runDir = process.env.TRIAGE_E2E_DB_DIR;
+  if (runDir) {
+    const dbRows = JSON.parse(execFileSync(pythonBin(), ['-c',
+      'import sqlite3,json,sys\nwith sqlite3.connect(sys.argv[1]) as c:\n c.row_factory=sqlite3.Row\n print(json.dumps([dict(r) for r in c.execute("SELECT user_id,value_mgdl,classification FROM glucose_logs WHERE user_id=? ORDER BY id",(sys.argv[2],)).fetchall()]))',
+      path.join(runDir, 'glucose.db'), patient.id], { encoding: 'utf8' }));
+    expect(dbRows).toEqual([
+      { user_id: patient.id, value_mgdl: 69, classification: 'low' },
+      { user_id: patient.id, value_mgdl: 70, classification: 'no_alert' },
+      { user_id: patient.id, value_mgdl: 250, classification: 'no_alert' },
+      { user_id: patient.id, value_mgdl: 251, classification: 'alert_high' },
+      { user_id: patient.id, value_mgdl: 299, classification: 'alert_high' },
+      { user_id: patient.id, value_mgdl: 300, classification: 'critical' },
+    ]);
   }
 });
 
@@ -381,7 +424,7 @@ test('real RAG review stays private until verified doctor approves or revises an
   const runDir = process.env.TRIAGE_E2E_DB_DIR!;
   expect(runDir).toBeTruthy();
   const root = path.resolve(__dirname, '../..');
-  const readDb = (id: string) => JSON.parse(execFileSync(path.join(root, '.venv/Scripts/python.exe'), ['-c',
+  const readDb = (id: string) => JSON.parse(execFileSync(pythonBin(), ['-c',
     `import sqlite3,json,sys
 with sqlite3.connect(sys.argv[1]) as c:
  c.row_factory=sqlite3.Row
@@ -476,5 +519,78 @@ with sqlite3.connect(sys.argv[1]) as c:
   } finally {
     await doctorContext.close();
     await otherContext.close();
+  }
+});
+
+test('tracker RAG interpretation stays hidden until verified doctor approves in UI and DB', async ({ browser, page }) => {
+  await signInPatient(page);
+  const doctorContext = await browser.newContext();
+  const otherContext = await browser.newContext();
+  const nurseContext = await browser.newContext();
+  try {
+    const other = await doctorContext.newPage();
+    const otherUser = await signInPatient(other);
+    const nursePage = await nurseContext.newPage();
+    await signInThroughUi(nursePage, 'triage_nurse', 'Nurse@12345');
+
+    await page.goto('/tracker');
+    await page.getByLabel('Giá trị (mg/dL)').fill('165');
+    const glucoseSaved = page.waitForResponse(r => r.url().endsWith('/v1/glucose') && r.request().method() === 'POST');
+    await page.getByTestId('tracker-save').click();
+    expect((await glucoseSaved).ok()).toBeTruthy();
+
+    const queryPromise = page.waitForResponse(r => r.url().endsWith('/v1/query') && r.request().method() === 'POST');
+    await page.getByTestId('trend-explain').click();
+    const queryResp = await queryPromise;
+    expect(queryResp.ok()).toBeTruthy();
+    const queryJson = await queryResp.json();
+    expect(queryJson.status).toBe('pending_review');
+    expect(queryJson.review_id).toBeTruthy();
+    expect(JSON.stringify(queryJson)).not.toContain('SYNTHETIC_DRAFT_DO_NOT_LEAK');
+
+    const reviewId = String(queryJson.review_id);
+    await expect(page.getByText(/Câu hỏi đang được chuyên gia xem lại/)).toBeVisible();
+    await expect(page.locator('main')).not.toContainText('SYNTHETIC_DRAFT_DO_NOT_LEAK');
+
+    await page.goto('/my/reviews');
+    await expect(page.getByTestId(`review-${reviewId}`)).toContainText('Đang chờ bác sĩ duyệt; bản nháp chưa được công bố.');
+    await expect(page.locator('main')).not.toContainText('SYNTHETIC_DRAFT_DO_NOT_LEAK');
+
+    const meReviews = await page.request.get(`${api}/v1/reviews/me`);
+    expect(meReviews.ok()).toBeTruthy();
+    expect(await meReviews.text()).not.toContain('SYNTHETIC_DRAFT_DO_NOT_LEAK');
+    expect((await other.request.get(`${api}/v1/reviews/${reviewId}`)).status()).toBe(403);
+    expect((await other.request.post(`${api}/v1/reviews/${reviewId}/decide`, { data: { decision: 'approved' } })).status()).toBe(403);
+    expect((await page.request.post(`${api}/v1/reviews/${reviewId}/decide`, { data: { decision: 'approved' } })).status()).toBe(403);
+    expect((await nursePage.request.post(`${api}/v1/reviews/${reviewId}/decide`, { data: { decision: 'approved' } })).status()).toBe(403);
+    expect(otherUser.id).toBeTruthy();
+
+    const doctorPage = await otherContext.newPage();
+    await signInThroughUi(doctorPage, 'care_doctor', 'Doctor@12345');
+    await doctorPage.goto('/expert/queue');
+    await doctorPage.getByTestId(`review-${reviewId}`).click();
+    await expect(doctorPage.locator('main')).toContainText('SYNTHETIC_DRAFT_DO_NOT_LEAK');
+    const finalAnswer = 'Bác sĩ đã duyệt: tiếp tục theo dõi đường huyết và trao đổi mục tiêu cá nhân trong lần tái khám; liên hệ cơ sở y tế ngay nếu dưới 70 hoặc từ 300 mg/dL trở lên.';
+    await doctorPage.locator('#review-final-answer').fill(finalAnswer);
+    const decidePromise = doctorPage.waitForResponse(r => r.url().includes(`/v1/reviews/${reviewId}/decide`) && r.request().method() === 'POST');
+    await doctorPage.getByRole('button', { name: 'Duyệt có sửa (revised)' }).click();
+    expect((await decidePromise).ok()).toBeTruthy();
+
+    await page.reload();
+    await expect(page.getByTestId(`review-${reviewId}`)).toContainText(finalAnswer);
+    await expect(page.locator('main')).not.toContainText('SYNTHETIC_DRAFT_DO_NOT_LEAK');
+
+    const runDir = process.env.TRIAGE_E2E_DB_DIR;
+    if (runDir) {
+      const dbState = JSON.parse(execFileSync(pythonBin(), ['-c',
+        'import sqlite3,json,sys\nwith sqlite3.connect(sys.argv[1]) as c:\n rev=c.execute("SELECT status,final_answer FROM review_requests WHERE id=?",(sys.argv[2],)).fetchone()\n hist=c.execute("SELECT status,answer FROM query_history WHERE review_id=?",(sys.argv[2],)).fetchone()\n print(json.dumps({"rev":list(rev) if rev else None,"hist":list(hist) if hist else None}))',
+        path.join(runDir, 'auth.db'), reviewId], { encoding: 'utf8' }));
+      expect(dbState.rev).toEqual(['revised', finalAnswer]);
+      expect(dbState.hist).toEqual(['approved', finalAnswer]);
+    }
+  } finally {
+    await doctorContext.close();
+    await otherContext.close();
+    await nurseContext.close();
   }
 });

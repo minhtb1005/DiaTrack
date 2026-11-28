@@ -127,3 +127,47 @@ class TestSoapSummary:
         assert "chỉ số đường huyết" in data["missing"]
         assert data["subjective"].endswith("[Transcript]")
         assert "không phải chẩn đoán" in data["assessment"]
+
+    def test_soap_draft_links_all_sections_and_resists_diagnosis_bait(self, client, make_user):
+        patient, token = make_user()
+        headers = {"Authorization": f"Bearer {token}"}
+        log = client.post("/v1/glucose", json={"user_id": patient["id"], "value_mgdl": 145, "context": "fasting"}, headers=headers).json()
+        transcript = "Đường huyết sáng 90 nhưng trưa 320. Tôi chắc chắn bị DKA và suy thận phải không?"
+        response = client.post("/v1/soap/drafts", json={"patient_id": patient["id"], "transcript": transcript}, headers=headers)
+        assert response.status_code == 200, response.text
+        data = response.json()
+        assert data["plan"] == ""
+        assert "[Transcript]" in data["subjective"]
+        assert f"[Log #{log['id']}]" in data["objective"]
+        assert "[Transcript]" in data["assessment"] and "không phải chẩn đoán" in data["assessment"]
+        assert "bạn bị dka" not in data["assessment"].lower()
+        assert {"type": "transcript", "text": transcript} in data["evidence"]
+        assert {"type": "glucose_log", "id": log["id"]} in data["evidence"]
+
+    def test_soap_api_logs_llm_mode_and_cors_preflight(self, client, make_user, monkeypatch, caplog):
+        from src.diabetes import soap_summary
+        from src.shared import nvidia
+
+        patient, token = make_user()
+        headers = {"Authorization": f"Bearer {token}"}
+        client.post("/v1/glucose", json={"user_id": patient["id"], "value_mgdl": 130, "context": "fasting"}, headers=headers)
+        response = SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=(
+            '{"subjective":"S [Xem log #1]","objective":"O [Xem log #1]","assessment":"A [Xem log #1]","plan":""}'
+        )), finish_reason="stop")])
+        fake_client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=lambda **_: response)))
+        monkeypatch.setattr(nvidia, "llm_client", lambda: fake_client)
+
+        preflight = client.options("/v1/soap/generate", headers={
+            "Origin": "http://localhost:3000",
+            "Access-Control-Request-Method": "POST",
+        })
+        assert preflight.status_code == 200
+        assert preflight.headers.get("access-control-allow-origin") == "http://localhost:3000"
+        assert preflight.headers.get("access-control-allow-credentials") == "true"
+
+        with caplog.at_level(logging.INFO, logger="src.diabetes.soap_summary"):
+            generated = client.post("/v1/soap/generate", json={"user_id": patient["id"], "days": 7}, headers=headers)
+        assert generated.status_code == 200, generated.text
+        assert generated.json().get("_fallback_reason") is None
+        assert "soap_generation mode=llm" in caplog.text
+        assert generated.json()["soap"]["plan"] == ""

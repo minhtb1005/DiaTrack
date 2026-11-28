@@ -1,0 +1,45 @@
+{
+ "food_id": "BEV002",
+ "names": {
+  "vi": "Nước ngọt có ga",
+  "en": "Cola",
+  "aliases_vi": []
+ },
+ "category": "beverage",
+ "serving": {
+  "size_g": 330.0,
+  "description": "1 lon"
+ },
+ "nutrition_per_100g": {
+  "energy_kcal": 42.0,
+  "total_carbohydrate_g": 10.5,
+  "sugars_g": 10.5,
+  "dietary_fiber_g": 0.0,
+  "protein_g": 0.0,
+  "total_fat_g": 0.0
+ },
+ "glycemic": {
+  "gi": 72.0,
+  "gi_tier": "table1"
+ },
+ "diabetes_recommendation": {
+  "mild_g": 130.0,
+  "severe_g": 90.0,
+  "gl_std": 24.9,
+  "gl_mild": 9.8,
+  "gl_severe": 6.8,
+  "choices_std": 2.5,
+  "choices_mild": 1.0,
+  "choices_severe": 0.5,
+  "notes": "Đường hấp thu rất nhanh. Nước ngọt ăn kiêng (0 đường) khác nhưng vẫn nên hạn chế. GI cao: ăn đúng khẩu phần gợi ý, kết hợp rau/đạm, không ăn lúc đói. Số liệu tham khảo, có thể chênh lệch theo cách chế biến. Hỏi bác sĩ/dinh dưỡng viên cho khẩu phần cá nhân và theo dõi đường huyết."
+ },
+ "metadata": {
+  "source": [
+   "USDA Branded fdcId=2543615 (COLA)",
+   "GI: Sydney 77 cola Pepsi [table1]"
+  ],
+  "is_local_vietnam": false,
+  "last_updated": "2026-10-06",
+  "review_flag": false
+ }
+}

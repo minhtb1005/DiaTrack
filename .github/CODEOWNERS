@@ -1,0 +1,13 @@
+# Protect harness enforcement, CI workflows, QA approvals, and feature ledger
+/.github/workflows/ @minhtb1005
+/.github/CODEOWNERS @minhtb1005
+/scripts/feature_status.py @minhtb1005
+/scripts/run_feature_pilot.py @minhtb1005
+/scripts/test_feature_status.py @minhtb1005
+/scripts/verify_harness.py @minhtb1005
+/scripts/install_harness_hooks.py @minhtb1005
+/scripts/hooks/ @minhtb1005
+/init.sh @minhtb1005
+/docs/feature-pilot-qa.json @minhtb1005
+/feature_list.json @minhtb1005
+/docs/project_requirements.json @minhtb1005

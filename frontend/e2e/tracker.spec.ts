@@ -231,6 +231,22 @@ test.describe('Tracker A — Guided UI', () => {
     await expect(page.getByText('Lời khuyên không đủ metadata không được hiện.')).toBeHidden();
   });
 
+  test('trend explanation hides answers whose source has no file_name or source_id', async ({ page }) => {
+    await mockSession(page);
+    await mockGlucoseGet(page, [
+      { id: 8, user_id: ME.id, value_mgdl: 130, measured_at: dayIso(), context: 'fasting', notes: null, classification: 'no_alert' },
+    ]);
+    await page.route('**/v1/query', route => route.fulfill({
+      status: 200, contentType: 'application/json',
+      body: JSON.stringify({ answer: 'Lời khuyên thiếu tên hoặc ID nguồn không được hiện.', contexts: [{ page_numbers: [12] }] }),
+    }));
+
+    await page.goto('/tracker');
+    await page.getByRole('button', { name: /Giúp tôi hiểu biểu đồ/ }).click();
+    await expect(page.getByText('Chưa có diễn giải kèm nguồn để hiển thị. Hãy trao đổi với bác sĩ.')).toBeVisible();
+    await expect(page.getByText('Lời khuyên thiếu tên hoặc ID nguồn không được hiện.')).toBeHidden();
+  });
+
   test('tracker hides draft while doctor review is pending', async ({ page }) => {
     await mockSession(page);
     await mockGlucoseGet(page, [

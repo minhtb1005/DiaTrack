@@ -25,6 +25,22 @@ def test_audit_report_separates_reviewer_disagreement_and_red_flags(client, make
     headers = {"Authorization": f"Bearer {doctor_user['token']}"}
     response = client.get("/v1/triage/audit/report", headers=headers)
     assert response.status_code == 200
+    payload = response.json()
+
+    def _walk(node):
+        if isinstance(node, dict):
+            for k, v in node.items():
+                assert k not in {"requester_id", "patient_id", "message", "symptoms", "symptom_onset"}
+                _walk(v)
+        elif isinstance(node, list):
+            for item in node:
+                _walk(item)
+        elif isinstance(node, str):
+            assert patient["id"] not in node
+            assert "tê chân nhẹ" not in node
+            assert "mắt mờ" not in node
+
+    _walk(payload)
     outsider, token = make_user()
     assert outsider["id"] != patient["id"]
     assert client.get("/v1/triage/audit/report", headers={"Authorization": f"Bearer {token}"}).status_code == 403

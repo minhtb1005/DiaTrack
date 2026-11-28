@@ -1,0 +1,45 @@
+{
+ "food_id": "PRO012",
+ "names": {
+  "vi": "Đậu đòa (hạt)",
+  "en": "Cow pea whole seeds, dried",
+  "aliases_vi": []
+ },
+ "category": "protein",
+ "serving": {
+  "size_g": 100.0,
+  "description": "1 phần"
+ },
+ "nutrition_per_100g": {
+  "energy_kcal": 320.0,
+  "total_carbohydrate_g": 51.9,
+  "sugars_g": 0.0,
+  "dietary_fiber_g": 4.3,
+  "protein_g": 23.7,
+  "total_fat_g": 2.0
+ },
+ "glycemic": {
+  "gi": 48.0,
+  "gi_tier": "proxy"
+ },
+ "diabetes_recommendation": {
+  "mild_g": 50.0,
+  "severe_g": 50.0,
+  "gl_std": 22.8,
+  "gl_mild": 11.4,
+  "gl_severe": 11.4,
+  "choices_std": 3.0,
+  "choices_mild": 1.5,
+  "choices_severe": 1.5,
+  "notes": "đậu hà lan - GI trung bình GI thấp: lựa chọn tốt trong nhóm, vẫn giữ đúng khẩu phần. Số liệu tham khảo, có thể chênh lệch theo cách chế biến. Hỏi bác sĩ/dinh dưỡng viên cho khẩu phần cá nhân và theo dõi đường huyết."
+ },
+ "metadata": {
+  "source": [
+   "VN FCT 2007 mã 3005 (Đậu đòa (hạt)) (sugars: chưa có số liệu gốc)",
+   "GI: ước tính theo nhóm (cần duyệt) [proxy]"
+  ],
+  "is_local_vietnam": true,
+  "last_updated": "2026-10-06",
+  "review_flag": true
+ }
+}

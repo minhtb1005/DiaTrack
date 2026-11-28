@@ -115,3 +115,29 @@ def test_due_reminder_is_outside_page_and_idempotent(client, make_user, doctor_u
     matching = [item for item in notifications if item['type'] == 'medication_due']
     assert len(matching) == 1
     assert 'không tự uống bù' in matching[0]['body']
+
+
+def test_no_ai_or_patient_dose_modification_endpoint(client, make_user, doctor_user, admin_client):
+    import uuid
+    patient, token = make_user()
+    nurse_name = f"nurse_{uuid.uuid4().hex[:6]}"
+    assert client.post('/v1/auth/register', json={'username': nurse_name, 'password': 'Nurse@123'},
+                       headers=headers(admin_client['token'])).status_code in (200, 201)
+    nurse_reg = client.post('/v1/auth/register', json={'username': f'rn_{uuid.uuid4().hex[:6]}', 'password': 'Nurse@123', 'role': 'nurse'},
+                            headers=headers(admin_client['token']))
+    assert nurse_reg.status_code in (200, 201), nurse_reg.text
+    nurse_token = client.post('/v1/auth/login-json', json={'username': nurse_reg.json()['username'], 'password': 'Nurse@123'}).json()['access_token']
+    body = prescription(patient)
+    created = client.post('/v1/medications/plans', json=body, headers=headers(doctor_user['token']))
+    assert created.status_code == 201
+    plan_id = created.json()['id']
+    assert client.post('/v1/medications/plans', json=body, headers=headers(nurse_token)).status_code == 403
+    assert client.post(f'/v1/medications/plans/{plan_id}/approve', headers=headers(nurse_token)).status_code == 403
+    assert client.post(f'/v1/medications/plans/{plan_id}/approve', headers=headers(doctor_user['token'])).status_code == 200
+    assert client.post(f'/v1/medications/plans/{plan_id}/stop', json={'reason': 'AI stop'}, headers=headers(nurse_token)).status_code == 403
+    assert client.post(f'/v1/medications/plans/{plan_id}/adjust', json={'prescribed_dose': '2000mg'}, headers=headers(token)).status_code in (404, 405)
+    assert client.post(f'/v1/medications/plans/{plan_id}/adjust', json={'prescribed_dose': '2000mg'}, headers=headers(doctor_user['token'])).status_code in (404, 405)
+    due_at = client.get(f'/v1/medications/patients/{patient["id"]}', headers=headers(token)).json()['plans'][0]['schedule'][0]['due_at']
+    assert client.post(f'/v1/medications/plans/{plan_id}/doses', json={'due_at': due_at, 'status': 'taken', 'prescribed_dose': 'AI doubled'}, headers=headers(token)).status_code == 200
+    stored = client.get(f'/v1/medications/patients/{patient["id"]}', headers=headers(token)).json()['plans'][0]
+    assert stored['prescribed_dose'] == body['prescribed_dose']

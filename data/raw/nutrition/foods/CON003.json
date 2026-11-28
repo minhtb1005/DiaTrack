@@ -1,0 +1,45 @@
+{
+ "food_id": "CON003",
+ "names": {
+  "vi": "Dứa hộp",
+  "en": "Pineapple, canned, sweetened",
+  "aliases_vi": []
+ },
+ "category": "canned",
+ "serving": {
+  "size_g": 100.0,
+  "description": "1 phần"
+ },
+ "nutrition_per_100g": {
+  "energy_kcal": 53.0,
+  "total_carbohydrate_g": 12.7,
+  "sugars_g": 11.9,
+  "dietary_fiber_g": 0.8,
+  "protein_g": 0.4,
+  "total_fat_g": 0.1
+ },
+ "glycemic": {
+  "gi": 65.0,
+  "gi_tier": "proxy"
+ },
+ "diabetes_recommendation": {
+  "mild_g": 100.0,
+  "severe_g": 70.0,
+  "gl_std": 7.7,
+  "gl_mild": 7.7,
+  "gl_severe": 5.4,
+  "choices_std": 1.0,
+  "choices_mild": 1.0,
+  "choices_severe": 0.5,
+  "notes": "dứa hộp nước đường - canned pineapple in syrup, GI cao hơn dứa tươi (59) do syrup đường ~65 Số liệu tham khảo, có thể chênh lệch theo cách chế biến. Hỏi bác sĩ/dinh dưỡng viên cho khẩu phần cá nhân và theo dõi đường huyết."
+ },
+ "metadata": {
+  "source": [
+   "VN FCT 2007 mã 11003 (Dứa hộp) (sugars gốc vượt carbs, đã clamp)",
+   "GI: ước tính theo nhóm (cần duyệt) [proxy]"
+  ],
+  "is_local_vietnam": true,
+  "last_updated": "2026-10-06",
+  "review_flag": true
+ }
+}

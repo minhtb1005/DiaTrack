@@ -1,0 +1,45 @@
+{
+ "food_id": "TUB024",
+ "names": {
+  "vi": "Khoai tây lát chiên",
+  "en": "Potato crisp, fried",
+  "aliases_vi": []
+ },
+ "category": "tuber",
+ "serving": {
+  "size_g": 150.0,
+  "description": "1 củ/khúc vừa"
+ },
+ "nutrition_per_100g": {
+  "energy_kcal": 525.0,
+  "total_carbohydrate_g": 49.3,
+  "sugars_g": 0.0,
+  "dietary_fiber_g": 6.3,
+  "protein_g": 2.2,
+  "total_fat_g": 35.4
+ },
+ "glycemic": {
+  "gi": 78.0,
+  "gi_tier": "proxy"
+ },
+ "diabetes_recommendation": {
+  "mild_g": 50.0,
+  "severe_g": 50.0,
+  "gl_std": 50.3,
+  "gl_mild": 16.8,
+  "gl_severe": 16.8,
+  "choices_std": 4.5,
+  "choices_mild": 1.5,
+  "choices_severe": 1.5,
+  "notes": "khoai tây - GI cao đặc biệt khi nghiền GI cao: ăn đúng khẩu phần gợi ý, kết hợp rau/đạm, không ăn lúc đói. Số liệu tham khảo, có thể chênh lệch theo cách chế biến. Hỏi bác sĩ/dinh dưỡng viên cho khẩu phần cá nhân và theo dõi đường huyết."
+ },
+ "metadata": {
+  "source": [
+   "VN FCT 2007 mã 2024 (Khoai tây lát chiên) (sugars: chưa có số liệu gốc)",
+   "GI: ước tính theo nhóm (cần duyệt) [proxy]"
+  ],
+  "is_local_vietnam": true,
+  "last_updated": "2026-10-06",
+  "review_flag": true
+ }
+}

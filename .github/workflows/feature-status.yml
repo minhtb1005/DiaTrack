@@ -1,0 +1,60 @@
+name: Feature status pilot
+on: [pull_request, pull_request_review]
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  ledger:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+      - run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install pytest fastapi "uvicorn[standard]" httpx bcrypt "python-jose[cryptography]" python-multipart python-dotenv faker openai requests pymupdf "transformers<5" "sentence-transformers<6" "langchain-chroma==0.2.6" "langchain-huggingface<1" "langchain-community==0.3.31" "langchain-openai==0.3.35"
+      - run: |
+          cd frontend
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Run tests and non-unit checks selected by criterion
+        id: mapped_tests
+        continue-on-error: true
+        run: python scripts/run_feature_pilot.py --base "${{ github.event.pull_request.base.sha }}" --run-e2e --run-checks
+      - name: Check proposed feature changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRODUCT_REVIEWERS: ${{ vars.PRODUCT_REVIEWERS }}
+          QA_REVIEWERS: ${{ vars.QA_REVIEWERS }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          export PR_REVIEWS="$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/reviews" | jq -c 'add // []')"
+          report=()
+          if [ -f test-results/feature-pilot/glucose.xml.sha ]; then
+            report+=(--pilot-report test-results/feature-pilot/glucose.xml)
+          fi
+          if [ -f test-results/feature-pilot/e2e.xml.sha ]; then
+            report+=(--e2e-report test-results/feature-pilot/e2e.xml)
+          fi
+          if [ -f test-results/feature-pilot/checks.json.sha ]; then
+            report+=(--checks-report test-results/feature-pilot/checks.json)
+          fi
+          python scripts/feature_status.py "${report[@]}" --base "${{ github.event.pull_request.base.sha }}"
+      - run: python scripts/test_feature_status.py
+      - if: steps.mapped_tests.outcome == 'failure'
+        run: exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: glucose-ownership-${{ github.event.pull_request.head.sha }}
+          path: test-results/feature-pilot/

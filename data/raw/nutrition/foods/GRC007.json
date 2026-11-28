@@ -1,0 +1,45 @@
+{
+ "food_id": "GRC007",
+ "names": {
+  "vi": "Xôi mặn",
+  "en": "Sticky rice with toppings",
+  "aliases_vi": []
+ },
+ "category": "grain",
+ "serving": {
+  "size_g": 200.0,
+  "description": "1 gói vừa"
+ },
+ "nutrition_per_100g": {
+  "energy_kcal": 210.0,
+  "total_carbohydrate_g": 36.0,
+  "dietary_fiber_g": 1.5,
+  "sugars_g": 1.0,
+  "protein_g": 6.0,
+  "total_fat_g": 5.0
+ },
+ "glycemic": {
+  "gi": 80.0,
+  "gi_tier": "proxy"
+ },
+ "diabetes_recommendation": {
+  "mild_g": 50.0,
+  "severe_g": 50.0,
+  "gl_std": 55.2,
+  "gl_mild": 13.8,
+  "gl_severe": 13.8,
+  "choices_std": 4.5,
+  "choices_mild": 1.0,
+  "choices_severe": 1.0,
+  "notes": "GI rất cao do nếp dẻo. Khẩu phần nhỏ. Không ăn xôi ngọt (đường) nếu đường huyết cao. GI cao: ăn đúng khẩu phần gợi ý, kết hợp rau/đạm, không ăn lúc đói. Số liệu tham khảo, có thể chênh lệch theo cách chế biến. Hỏi bác sĩ/dinh dưỡng viên cho khẩu phần cá nhân và theo dõi đường huyết."
+ },
+ "metadata": {
+  "source": [
+   "ước tính từ thành phần món (cần duyệt)",
+   "GI: Glutinous rice high-GI + mỡ hành [proxy]"
+  ],
+  "is_local_vietnam": true,
+  "last_updated": "2026-10-06",
+  "review_flag": true
+ }
+}

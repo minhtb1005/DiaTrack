@@ -1,0 +1,45 @@
+{
+ "food_id": "TUB023",
+ "names": {
+  "vi": "Khoai tây khô",
+  "en": "Potato, white, dried",
+  "aliases_vi": []
+ },
+ "category": "tuber",
+ "serving": {
+  "size_g": 150.0,
+  "description": "1 củ/khúc vừa"
+ },
+ "nutrition_per_100g": {
+  "energy_kcal": 330.0,
+  "total_carbohydrate_g": 75.1,
+  "sugars_g": 0.0,
+  "dietary_fiber_g": 3.4,
+  "protein_g": 6.6,
+  "total_fat_g": 0.3
+ },
+ "glycemic": {
+  "gi": 72.0,
+  "gi_tier": "table1"
+ },
+ "diabetes_recommendation": {
+  "mild_g": 50.0,
+  "severe_g": 50.0,
+  "gl_std": 77.4,
+  "gl_mild": 25.8,
+  "gl_severe": 25.8,
+  "choices_std": 7.0,
+  "choices_mild": 2.5,
+  "choices_severe": 2.5,
+  "notes": "Khoai tây khô - Sydney match: \"California white potatoes, cubed, roasted in soybean oil\" GI=72 GI cao: ăn đúng khẩu phần gợi ý, kết hợp rau/đạm, không ăn lúc đói. Số liệu tham khảo, có thể chênh lệch theo cách chế biến. Hỏi bác sĩ/dinh dưỡng viên cho khẩu phần cá nhân và theo dõi đường huyết."
+ },
+ "metadata": {
+  "source": [
+   "VN FCT 2007 mã 2023 (Khoai tây khô) (sugars: chưa có số liệu gốc)",
+   "GI: Sydney Int.Tables 2021 [table1]"
+  ],
+  "is_local_vietnam": true,
+  "last_updated": "2026-10-06",
+  "review_flag": true
+ }
+}
