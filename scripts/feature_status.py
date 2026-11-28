@@ -9,6 +9,19 @@ from pathlib import Path
 
 BASELINE = "ac8c88d19b34de4fdc6e097d4e015ea98c602762"
 ALLOWED_CHECKS = {"frontend_tsc", "frontend_build", "provenance_verify", "rag_benchmark"}
+HARNESS_FILES = {
+    ".github/workflows/feature-status.yml",
+    ".github/CODEOWNERS",
+    "scripts/feature_status.py",
+    "scripts/run_feature_pilot.py",
+    "scripts/test_feature_status.py",
+    "scripts/verify_harness.py",
+    "scripts/install_harness_hooks.py",
+    "scripts/hooks/pre-commit",
+    "scripts/hooks/pre-push",
+    "init.sh",
+    "docs/feature-pilot-qa.json",
+}
 
 
 def require(condition, message):
@@ -87,7 +100,7 @@ def _match_playwright_cases(root, spec_path, title):
     return matched
 
 
-def verify(criterion, snapshot, report, review, e2e_report=None, checks_report=None, criterion_map=None):
+def verify_mapping(criterion, criterion_map=None):
     ac = criterion["id"]
     nodes = test_nodes(criterion)
     browsers = browser_nodes(criterion)
@@ -100,6 +113,12 @@ def verify(criterion, snapshot, report, review, e2e_report=None, checks_report=N
         require(not gap, f"{ac}: open gap in criterion_test_map: {gap}")
         require(entry.get("tests", []) == nodes and entry.get("browser", []) == browsers,
                 f"{ac}: out of sync with criterion_test_map")
+    return nodes, browsers, checks
+
+
+def verify(criterion, snapshot, report, review, e2e_report=None, checks_report=None, criterion_map=None):
+    ac = criterion["id"]
+    nodes, browsers, checks = verify_mapping(criterion, criterion_map=criterion_map)
 
     if nodes:
         require(report and report["snapshot"] == snapshot, f"{ac}: missing or stale report")
@@ -190,7 +209,7 @@ def acceptance_criteria(base, current, affected):
 
 
 def validate(base, current, snapshot, report=None, review=None, product_approved=False, affected=(),
-             e2e_report=None, checks_report=None):
+             e2e_report=None, checks_report=None, structural_only=False):
     old, new = indexed(base["features"]), indexed(current["features"])
     require(not (old.keys() - new.keys()) or product_approved, "Feature removed without product review")
     require(sum(f["status"] == "in_progress" for f in new.values()) <= 1, "WIP exceeds one")
@@ -262,8 +281,11 @@ def validate(base, current, snapshot, report=None, review=None, product_approved
                 errors.append(f"{key}: done requires non-unit verification checks")
             for aid in ac:
                 try:
-                    verify(ac[aid], snapshot, report, review, e2e_report=e2e_report,
-                           checks_report=checks_report, criterion_map=criterion_map)
+                    if structural_only:
+                        verify_mapping(ac[aid], criterion_map=criterion_map)
+                    else:
+                        verify(ac[aid], snapshot, report, review, e2e_report=e2e_report,
+                               checks_report=checks_report, criterion_map=criterion_map)
                 except ValueError as error:
                     errors.append(str(error))
             require(not errors, _format_failures(errors))
@@ -282,7 +304,11 @@ def read_base(ref):
     return merge_base, json.loads(git("show", ledger_ref + ":feature_list.json"))
 
 
-def pilot_evidence(snapshot, junit, e2e_junit=None, checks_path=None, qa_approved=False):
+def _has_external_reviewer(reviewers, pr_author):
+    return bool(set(reviewers) - ({pr_author} if pr_author else set()))
+
+
+def pilot_evidence(snapshot, junit, e2e_junit=None, checks_path=None, qa_approved=False, allow_local_qa=True):
     report = None
     if junit:
         require(Path(str(junit) + ".sha").read_text().strip() == snapshot, "Stale pilot snapshot")
@@ -305,6 +331,9 @@ def pilot_evidence(snapshot, junit, e2e_junit=None, checks_path=None, qa_approve
             if test_nodes(c) or browser_nodes(c) or check_nodes(c)
         ]
         return report, {"snapshot": snapshot, "approved": approved}, e2e_report, checks_report
+
+    if not allow_local_qa:
+        return report, {"snapshot": snapshot, "approved": []}, e2e_report, checks_report
 
     review = json.loads(Path("docs/feature-pilot-qa.json").read_text(encoding="utf8"))
     files = review["reviewed_files"]
@@ -344,29 +373,37 @@ if __name__ == "__main__":
     parser.add_argument("--e2e-report", type=Path)
     parser.add_argument("--checks-report", type=Path)
     parser.add_argument("--affected", action="append", default=[])
+    parser.add_argument("--structural-only", action="store_true")
     args = parser.parse_args()
+    require(not (args.structural_only and (args.pilot_report or args.e2e_report or args.checks_report)),
+            "Cannot combine --structural-only with execution reports")
     merge_base, base = read_base(args.base)
     changed = git("diff", "--name-only", merge_base, "HEAD").splitlines()
-    product = any(p.startswith(("src/", "frontend/", "tests/", "data/")) for p in changed)
+    product = any(p.startswith(("src/", "frontend/", "tests/", "data/")) or p == "pyproject.toml" for p in changed)
     current = json.loads(Path("feature_list.json").read_text(encoding="utf8"))
     affected = set(args.affected) | set(current.get("affected_features", []))
     require(not product or affected, "Declare affected_features for product/test changes")
     require(affected <= indexed(current["features"]).keys(), "Unknown affected feature")
     approvers = set(os.environ.get("PRODUCT_REVIEWERS", "").split())
+    pr_author = os.environ.get("PR_AUTHOR", "")
     decisions = {}
     for review in json.loads(os.environ.get("PR_REVIEWS", "[]")):
         if review["state"] != "COMMENTED":
             decisions[review["user"]["login"]] = review
-    approved = any(name in approvers and name != os.environ.get("PR_AUTHOR")
+    approved = any(name in approvers and name != pr_author
                    and r["state"] == "APPROVED" and r["commit_id"] == git("rev-parse", "HEAD")
                    for name, r in decisions.items())
+    if pr_author and _has_external_reviewer(approvers, pr_author) and any(p in HARNESS_FILES for p in changed):
+        require(approved, "Harness/workflow changes require product review")
     snapshot = git("rev-parse", "HEAD")
     qa_approvers = set((os.environ.get("QA_REVIEWERS") or os.environ.get("PRODUCT_REVIEWERS") or "").split())
-    qa_approved = any(name in qa_approvers and name != os.environ.get("PR_AUTHOR")
+    qa_approved = any(name in qa_approvers and name != pr_author
                       and r["state"] == "APPROVED" and r["commit_id"] == snapshot
                       for name, r in decisions.items())
+    allow_local_qa = not (pr_author and _has_external_reviewer(qa_approvers, pr_author))
     report, qa, e2e_report, checks_report = pilot_evidence(
-        snapshot, args.pilot_report, args.e2e_report, args.checks_report, qa_approved=qa_approved,
+        snapshot, args.pilot_report, args.e2e_report, args.checks_report,
+        qa_approved=qa_approved, allow_local_qa=allow_local_qa,
     ) if (args.pilot_report or args.e2e_report or args.checks_report) else (None, None, None, None)
     if report or e2e_report or checks_report:
         outcomes = {}
@@ -384,5 +421,6 @@ if __name__ == "__main__":
         failures = [v for v in outcomes.values() if v not in ("passed", "unmapped")]
         require(not failures, _format_failures(failures))
     validate(base, current, snapshot, report, qa, approved, affected,
-             e2e_report=e2e_report, checks_report=checks_report)
+             e2e_report=e2e_report, checks_report=checks_report,
+             structural_only=args.structural_only)
     print("Feature status check passed")

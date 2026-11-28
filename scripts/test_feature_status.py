@@ -3,7 +3,15 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from feature_status import _format_failures, git, needs_acceptance, pilot_evidence, validate, verify
+from feature_status import (
+    _format_failures,
+    _has_external_reviewer,
+    git,
+    needs_acceptance,
+    pilot_evidence,
+    validate,
+    verify,
+)
 
 ledger = json.loads(Path("feature_list.json").read_text(encoding="utf8"))
 sha = git("rev-parse", "HEAD")
@@ -181,6 +189,31 @@ class Gate(unittest.TestCase):
         self.assertIn("HOW TO FIX:", msg)
         self.assertIn("run_feature_pilot.py", msg)
         self.assertIn("QA_REVIEWERS", msg)
+
+    def test_has_external_reviewer_distinguishes_solo_vs_multi_reviewer(self):
+        self.assertFalse(_has_external_reviewer({"minhtb1005"}, "minhtb1005"))
+        self.assertFalse(_has_external_reviewer(set(), "minhtb1005"))
+        self.assertTrue(_has_external_reviewer({"minhtb1005", "qa-bot"}, "minhtb1005"))
+        self.assertTrue(_has_external_reviewer({"minhtb1005"}, ""))
+
+    def test_pilot_evidence_blocks_local_qa_when_disallowed(self):
+        _, review, _, _ = pilot_evidence(sha, None, None, None, qa_approved=False, allow_local_qa=False)
+        self.assertEqual(review["approved"], [])
+
+    def test_structural_only_validates_mapping_and_blocks_gaps_without_reports(self):
+        changed = copy.deepcopy(ledger)
+        validate(ledger, changed, sha, structural_only=True)
+
+        broken_wip = copy.deepcopy(ledger)
+        for f in broken_wip["features"][:2]:
+            f["status"] = "in_progress"
+        with self.assertRaisesRegex(ValueError, "WIP"):
+            validate(ledger, broken_wip, sha, structural_only=True)
+
+        broken_gap = copy.deepcopy(ledger)
+        broken_gap["features"][8]["status"] = "done"
+        with self.assertRaisesRegex(ValueError, "open gap|Playwright|non-unit"):
+            validate(ledger, broken_gap, sha, structural_only=True)
 
 
 if __name__ == "__main__":
