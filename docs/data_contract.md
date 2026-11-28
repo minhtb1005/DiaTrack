@@ -84,3 +84,7 @@ Nếu checkout mới chưa có bundle, làm theo `deployment/README.md`. Không 
 - [ ] Kể được bốn source của active serving index và hai source chưa được duyệt gửi.
 - [ ] Chạy được `validate_serving_index()` hoặc giải thích chính xác vì sao checkout thiếu bundle.
 - [ ] Phân biệt promotion corpus với chuyển active index.
+
+### triage_sessions
+
+Bảng SQLite trong auth DB lưu id, requester_id, message nguyên văn, symptoms_json (triệu chứng đã nhận diện), latest_glucose_mgdl, symptom_onset, status, case_id, created_at và updated_at (UTC). Phiên collecting có case_id null. Khi đủ dữ kiện, cùng giao dịch tạo triage_reviews và chuyển phiên thành submitted với case_id duy nhất. Truy cập của bệnh nhân lọc theo requester_id đã xác thực. Phiên bỏ dở vẫn được lưu. Chính sách xóa và thời hạn lưu đang mở cho payload-privacy.

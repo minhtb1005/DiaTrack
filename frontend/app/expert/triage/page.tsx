@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth";
-import { decideTriageReview, getTriageAuditReport, getTriageHandoff, listPendingTriageReviews, fmtDT } from "@/lib/api";
+import { decideTriageReview, getTriageAuditReport, getTriageHandoff, listPendingTriageReviews, listCollectingSessions, getSessionHandoff, fmtDT } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 
 type Case = { id: string; requester_id: string; message: string; latest_glucose_mgdl: number | null;
@@ -14,6 +14,8 @@ export default function TriageReviewPage() {
   const allowed = !!user && ["nurse", "doctor", "admin"].includes(user.role);
   const [cases, setCases] = useState<Case[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
+  const [sessions, setSessions] = useState<{ id: string; created_at: string }[]>([]);
+  const selection = useRef("");
   const [priority, setPriority] = useState("routine");
   const [message, setMessage] = useState("");
   const [notes, setNotes] = useState("");
@@ -24,23 +26,43 @@ export default function TriageReviewPage() {
 
   useEffect(() => {
     if (!allowed) return;
-    const load = () => listPendingTriageReviews().then(d => setCases(d.cases || [])).catch(e => setError(e.message));
+    const load = () => Promise.all([listPendingTriageReviews(), listCollectingSessions()])
+      .then(([pending, collecting]) => { setCases(pending.cases); setSessions(collecting.sessions); })
+      .catch(e => setError(e.message));
     load();
     getTriageAuditReport().then(setAudit).catch(e => setError(e.message));
     const timer = setInterval(load, 5000);
     return () => clearInterval(timer);
   }, [allowed]);
 
-  const choose = (item: Case) => {
-    setSelected(item.id); setPriority(item.proposed_priority); setMessage(""); setNotes(""); setError(""); setHandoff(null);
-    getTriageHandoff(item.id).then(setHandoff).catch(e => setError(e.message));
+  const choose = (kind: "case" | "session", id: string) => {
+    const key = `${kind}:${id}`;
+    selection.current = key;
+    window.history.replaceState(null, "", `?${kind}=${encodeURIComponent(id)}`);
+    setSelected(key); setMessage(""); setNotes(""); setError(""); setHandoff(null);
+    (kind === "case" ? getTriageHandoff(id) : getSessionHandoff(id)).then(data => {
+      if (selection.current !== key || data[`${kind}_id`] !== id) return;
+      setPriority(data.proposed_priority || "routine");
+      setHandoff(data);
+    }).catch(e => { if (selection.current === key) setError(e.message); });
   };
+  useEffect(() => {
+    if (!allowed) return;
+    const query = new URLSearchParams(window.location.search);
+    for (const kind of ["case", "session"] as const) {
+      const id = query.get(kind);
+      if (id) { choose(kind, id); break; }
+    }
+    return () => { selection.current = ""; };
+  }, [allowed]);
   const submit = async (decision: "approved" | "revised" | "rejected") => {
-    if (!selected) return;
+    if (!selected?.startsWith("case:") || !handoff) return;
+    const id = handoff.case_id;
     setBusy(true); setError("");
     try {
-      await decideTriageReview(selected, { decision, priority, message: decision === "rejected" ? undefined : message, notes });
-      setCases(previous => previous.filter(item => item.id !== selected)); setSelected(null);
+      await decideTriageReview(id, { decision, priority, message: decision === "rejected" ? undefined : message, notes });
+      setCases(previous => previous.filter(item => item.id !== id)); setSelected(null); setHandoff(null); selection.current = "";
+      window.history.replaceState(null, "", window.location.pathname);
       setAudit(await getTriageAuditReport());
     } catch (e: any) { setError(e.message); }
     finally { setBusy(false); }
@@ -66,18 +88,8 @@ export default function TriageReviewPage() {
       <p>Đường huyết: {item.latest_glucose_mgdl ?? "chưa có"} mg/dL · Bắt đầu: {item.symptom_onset || "chưa rõ"}</p>
       <p>Đề xuất: {item.proposed_priority} · {item.rationale}</p>
       <p className="text-sm">Nguồn: {item.source}</p>
-      <Button variant="outline" onClick={() => choose(item)}>Xem và duyệt</Button>
-      {selected === item.id && <div className="mt-4 space-y-3">
-        {handoff && <section aria-label="Phiếu bàn giao" className="rounded-lg bg-slate-50 p-3 dark:bg-slate-800">
-          <h3 className="font-semibold">Phiếu bàn giao</h3>
-          <p>Triệu chứng: {handoff.symptoms}</p>
-          <p>Đường huyết: {handoff.latest_glucose_mgdl ?? "chưa ghi nhận"} mg/dL</p>
-          <p>Khởi phát: {handoff.symptom_onset || "chưa ghi nhận"}</p>
-          <p>Dữ kiện thiếu: {handoff.missing_information.length ? handoff.missing_information.join(", ") : "Không có"}</p>
-          <p>Lý do: {handoff.rationale}</p>
-          <ul>{handoff.sources.map((source: any) => <li key={source.label}><a className="underline" href={source.href} target="_blank" rel="noreferrer">{source.label}</a></li>)}</ul>
-          <p className="text-sm">{handoff.notice}</p>
-        </section>}
+      <Button variant="outline" onClick={() => choose("case", item.id)}>Xem và duyệt</Button>
+      {selected === `case:${item.id}` && handoff && <div className="mt-4 space-y-3">
         <label className="block">Mức ưu tiên
           <select aria-label="Mức ưu tiên cuối" value={priority} onChange={e => setPriority(e.target.value)} className="ml-2 rounded border p-2">
             <option value="routine">Thường</option><option value="soon">Khám sớm</option><option value="emergency">Khẩn cấp</option>
@@ -96,5 +108,22 @@ export default function TriageReviewPage() {
         </div>
       </div>}
     </section>)}
+    <section aria-label="Phiên đang thu thập" className="space-y-2">
+      <h2 className="font-semibold">Phiên đang thu thập</h2>
+      {sessions.map(session => <Button key={session.id} variant="outline" onClick={() => choose("session", session.id)}>
+        Mở phiếu nháp {session.id.slice(0, 8)}
+      </Button>)}
+    </section>
+        {handoff && <section aria-label="Phiếu bàn giao" className="rounded-lg bg-slate-50 p-3 dark:bg-slate-800">
+          <h3 className="font-semibold">Phiếu bàn giao</h3>
+          <p>Triệu chứng: {handoff.symptoms || "chưa ghi nhận"}</p>
+          <p>Đường huyết: {handoff.latest_glucose_mgdl ?? "chưa ghi nhận"} mg/dL</p>
+          <p>Khởi phát: {handoff.symptom_onset || "chưa ghi nhận"}</p>
+          <p>Dữ kiện thiếu: {handoff.missing_information.length ? handoff.missing_information.join(", ") : "Không có"}</p>
+          <p>Mức ưu tiên đề xuất: {handoff.proposed_priority || "chưa đề xuất"}</p>
+          <p>Lý do: {handoff.rationale}</p>
+          <ul>{handoff.sources.map((source: any) => <li key={source.label}><a className="underline" href={source.href} target="_blank" rel="noreferrer">{source.label}</a></li>)}</ul>
+          <p className="text-sm">{handoff.notice}</p>
+        </section>}
   </main>;
 }

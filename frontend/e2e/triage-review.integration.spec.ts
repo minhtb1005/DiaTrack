@@ -86,7 +86,7 @@ test('real patient UI, verified nurse UI, API and isolated SQLite', async ({ bro
     const reviewer = inspect(caseId).reviewer;
     expect(reviewer.role).toBe('nurse');
     expect(reviewer.is_verified).toBe(1);
-    await nursePage.getByRole('button', { name: 'Xem và duyệt' }).first().click();
+    await nursePage.locator('section').filter({ has: nursePage.getByRole('heading', { name: new RegExp(caseId.slice(0, 8)) }) }).getByRole('button', { name: 'Xem và duyệt' }).click();
     const handoff = nursePage.getByRole('region', { name: 'Phiếu bàn giao' });
     await expect(handoff).toContainText('Triệu chứng: tê chân, mắt mờ');
     await expect(handoff).toContainText('Đường huyết: 180 mg/dL');
@@ -94,7 +94,7 @@ test('real patient UI, verified nurse UI, API and isolated SQLite', async ({ bro
     await expect(handoff).toContainText('Dữ kiện thiếu: Không có');
     await expect(handoff).toContainText('không phải chẩn đoán');
     await expect(handoff.getByRole('link')).toHaveCount(2);
-    await expect(handoff.getByRole('link').first()).toHaveAttribute('href', /project_requirements\.json$/);
+    await expect(handoff.getByRole('link').first()).toHaveAttribute('href', '/sources/triage-protocol');
     await nursePage.getByRole('combobox', { name: 'Mức ưu tiên cuối' }).selectOption('routine');
     await nursePage.getByRole('textbox', { name: 'Thông báo cho bệnh nhân' }).fill(finalMessage);
     await nursePage.getByRole('textbox', { name: 'Ghi chú kiểm toán' }).fill('Đã đối chiếu dữ kiện thử.');

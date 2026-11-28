@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 class TriageRequest(BaseModel):
     user_id: Optional[str] = Field(None, description="Optional; anonymous when omitted (response-only, zero DB writes)")
     message: str = Field(..., description="Tin nhắn tự nhiên của bệnh nhân (VI, có/không dấu)")
+    session_id: Optional[str] = None
     structured: bool = False
     latest_glucose_mgdl: Optional[float] = Field(None, ge=20, le=1000)
     symptom_onset: Optional[str] = Field(None, max_length=120)
@@ -27,6 +28,7 @@ class TriageResponse(BaseModel):
     review_status: Optional[str] = None
     rationale: Optional[str] = None
     source: Optional[str] = None
+    session_id: Optional[str] = None
     case_id: Optional[str] = None
     # Dynamic Solver Routing (backward-compatible: all Optional, old fields intact)
     solver_used: Optional[str] = Field(None, description="greedy | dfs | ga")
