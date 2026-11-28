@@ -25,6 +25,7 @@ REPORT = PILOT_DIR / "glucose.xml"
 E2E_REPORT = PILOT_DIR / "e2e.xml"
 CHECKS_REPORT = PILOT_DIR / "checks.json"
 INTEGRATION_SPECS = {
+    "triage-handoff.integration.spec.ts",
     "triage-review.integration.spec.ts",
     "medications.integration.spec.ts",
     "care-workflows.integration.spec.ts",
