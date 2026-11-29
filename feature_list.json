@@ -5136,7 +5136,7 @@
       "project": "262",
       "level": "Nâng cao",
       "description": "Thoại→text, kiểm tra hồ sơ và xuất bản bàn giao",
-      "status": "partial",
+      "status": "done",
       "priority": 18,
       "dependencies": [
         "task-16",
@@ -5225,12 +5225,31 @@
         ".\\.venv\\Scripts\\python.exe -m pytest tests/test_soap_export.py -q"
       ],
       "migration_note": "TASKS.md ghi done nhưng bằng chứng STT thật chưa đạt độ chính xác và export vẫn là text, chưa phải PDF; cần xác minh lại trước khi đóng.",
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "local_qa",
+          "criteria": [
+            "T18-AC01",
+            "T18-AC02",
+            "T18-AC03",
+            "T18-AC04"
+          ],
+          "source": "docs/feature-pilot-qa.json",
+          "tested_at": "2026-11-30T03:48:33+07:00",
+          "snapshot": "feat/task-18-soap-stt-export (HEAD 8d0ff66 + task-18 implementation)",
+          "commands": [
+            "VOICE_STT_MODEL=vinai/PhoWhisper-small .\\.venv\\Scripts\\python.exe -m pytest tests/test_soap_export.py -v --basetemp=test-results/tmp-qa-task-18 -o cache_dir=test-results/pytest-cache-qa",
+            "VOICE_STT_MODEL=vinai/PhoWhisper-small npx playwright test -c playwright.triage-integration.config.ts e2e/care-workflows.integration.spec.ts -g \"SOAP audio to signed PDF\"",
+            "frontend: npx tsc --noEmit && npm run build",
+            ".\\.venv\\Scripts\\python.exe scripts/test_feature_status.py"
+          ],
+          "result": "Independent QA subagent 7ef58572 APPROVED T18-AC01..AC04: pytest 3 passed (52.19s, real PhoWhisper-small STT on soap-visit-vi.wav), Playwright integration E2E 1 passed (1.6m, downloaded real PDF verified via fitz), tsc exit 0, 7/7 independent security/edge-case probes passed, test_feature_status.py 15 OK.",
+          "limits": "Local CPU vinai/PhoWhisper-small STT and isolated SQLite DB; frontend_build verified in orchestrator run and pilot gate."
+        }
+      ],
       "blocked_reason": null,
       "implementation_ref": "src/diabetes/soap_workflow.py",
-      "remaining_criteria": [
-        "T18-AC04"
-      ]
+      "remaining_criteria": []
     },
     {
       "id": "task-19",
@@ -8441,7 +8460,7 @@
       "browser": [
         "frontend/e2e/care-workflows.integration.spec.ts::SOAP audio to signed PDF keeps evidence, review, diff and audit"
       ],
-      "gap": "Phải chạy dịch vụ STT với audio thật, kiểm tra transcript và nội dung PDF của cùng hồ sơ."
+      "gap": ""
     },
     "T19-AC01": {
       "tests": [
@@ -8764,24 +8783,6 @@
     }
   },
   "affected_features": [
-    "task-1",
-    "task-2",
-    "task-3",
-    "task-4",
-    "task-5",
-    "task-8",
-    "task-10",
-    "task-11",
-    "task-13",
-    "task-15",
-    "task-16",
-    "task-17",
-    "task-19",
-    "task-20",
-    "task-21",
-    "task-23",
-    "task-24",
-    "task-25",
-    "task-26"
+    "task-18"
   ]
 }

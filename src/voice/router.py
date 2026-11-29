@@ -56,7 +56,7 @@ class PrefsPatch(BaseModel):
 
 @router.post("/voice/transcribe")
 async def transcribe_voice(audio: UploadFile = File(...),
-                           current_user=Depends(get_current_user)):
+                           current_user=Depends(get_current_user), require_real: bool = False):
     ctype = (audio.content_type or "").split(";")[0].strip().lower()
     if ctype not in ALLOWED_AUDIO:
         raise HTTPException(status_code=422, detail=f"unsupported audio type: {ctype or 'unknown'}")
@@ -70,8 +70,15 @@ async def transcribe_voice(audio: UploadFile = File(...),
     except ImportError:  # pragma: no cover
         from voice.providers import get_stt_provider  # type: ignore
     try:
-        text = get_stt_provider().transcribe(data, ctype) or ""
+        if require_real:
+            from src.voice.providers import WhisperSTTProvider
+            provider = WhisperSTTProvider()
+        else:
+            provider = get_stt_provider()
+        text = provider.transcribe(data, ctype) or ""
     except Exception as e:
+        if require_real:
+            raise HTTPException(503, "Không thể nhận dạng audio bằng STT cục bộ.") from e
         raise HTTPException(status_code=500, detail=f"transcribe failed: {e}") from e
     # tmp-free by construction (bytes only, never written); transcript-only.
     out: Dict[str, Any] = {"text": text, "emergency": False}

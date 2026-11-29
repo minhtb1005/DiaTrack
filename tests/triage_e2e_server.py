@@ -81,6 +81,11 @@ def main() -> None:
                 "doctor", is_verified=True)
     create_user("other_medication_doctor", None, hash_password("Doctor@12345"), None,
                 "doctor", is_verified=True)
+    soap_patient = create_user("soap_patient", None, hash_password("Patient@12345"), None,
+                               "user", diabetes_type="type2")
+    from src.labs.store import create_report, add_observation
+    create_report("soap-lab", soap_patient["id"], "2026-01-10", db_path=run_dir / "labs.db")
+    add_observation("soap-lab", "4548-4", "HbA1c", 7.2, "%", db_path=run_dir / "labs.db")
     create_user("care_doctor", None, hash_password("Doctor@12345"), None,
                 "doctor", is_verified=True)
     create_user("care_specialist", None, hash_password("Specialist@12345"), None,

@@ -84,3 +84,7 @@ Nếu checkout mới chưa có bundle, làm theo `deployment/README.md`. Không 
 - [ ] Kể được bốn source của active serving index và hai source chưa được duyệt gửi.
 - [ ] Chạy được `validate_serving_index()` hoặc giải thích chính xác vì sao checkout thiếu bundle.
 - [ ] Phân biệt promotion corpus với chuyển active index.
+
+### Bản bàn giao SOAP
+
+Khi tạo nháp, `soap_notes.evidence_json` lưu mục `clinical_checks` cùng transcript đã xác nhận và liên kết glucose. Đối chiếu dùng thuốc ở trạng thái approved của đúng bệnh nhân và HbA1c gần nhất theo ngày lấy mẫu (LOINC 4548-4, đơn vị %). Giá trị nghe được lưu riêng ở `hba1c_reported`. Review và PDF dùng cùng dữ kiện đã lưu kể cả khi có xét nghiệm mới. Với hồ sơ cũ thiếu snapshot, review ghi rõ giới hạn và PDF ghi “chưa ghi nhận”.
