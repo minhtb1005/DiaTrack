@@ -734,5 +734,39 @@
       "frontend_tsc",
       "frontend_build"
     ]
+  },
+  "reviewed_scopes": {
+    "T14-AC01": [
+      "src/medications/router.py",
+      "src/medications/followup.py",
+      "frontend/app/medications/page.tsx",
+      "frontend/app/medications/followup.tsx",
+      "frontend/lib/api.ts",
+      "frontend/playwright.config.ts"
+    ],
+    "T14-AC02": [
+      "src/medications/router.py",
+      "src/medications/followup.py",
+      "frontend/app/medications/page.tsx",
+      "frontend/app/medications/followup.tsx",
+      "frontend/lib/api.ts",
+      "frontend/playwright.config.ts"
+    ],
+    "T14-AC03": [
+      "src/medications/router.py",
+      "src/medications/followup.py",
+      "frontend/app/medications/page.tsx",
+      "frontend/app/medications/followup.tsx",
+      "frontend/lib/api.ts",
+      "frontend/playwright.config.ts"
+    ],
+    "T14-AC04": [
+      "src/medications/router.py",
+      "src/medications/followup.py",
+      "frontend/app/medications/page.tsx",
+      "frontend/app/medications/followup.tsx",
+      "frontend/lib/api.ts",
+      "frontend/playwright.config.ts"
+    ]
   }
 }
