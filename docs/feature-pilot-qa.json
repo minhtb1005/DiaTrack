@@ -1,6 +1,6 @@
 {
-  "time": "2026-11-28T14:38:00+07:00",
-  "reviewer": "independent QA subagents (3c343a68, 55383441, 94d9bd08 on 08653a0; harness/CI audit a047b3a2 on e394d43bc7a85c113dbac9bcfed5c0797e37746d; E2E hydration QA cfe76f59 on care-workflows.integration.spec.ts)",
+  "time": "2026-11-30T03:20:24+07:00",
+  "reviewer": "independent QA subagents (3c343a68, 55383441, 94d9bd08 on 08653a0; harness/CI audit a047b3a2 on e394d43bc7a85c113dbac9bcfed5c0797e37746d; E2E hydration QA cfe76f59 on care-workflows.integration.spec.ts); task-14 QA 62a63e47",
   "result": "81/81 criteria approved across 19 affected done features (pytest 195 passed, mock E2E 10 passed, integration E2E 11 passed, live NVIDIA SOAP E2E 1 passed, frontend tsc/build passed).",
   "limits": "Isolated SQLite DBs and synthetic patient/corpus/nutrition data; pilot_fixture.py mocks corpus preflight in pytest. T04-AC04 secretless CI E2E uses _offline_e2e_rag in tests/triage_e2e_server.py (when TRIAGE_E2E_LIVE_RAG != 1) to feed real /v1/query -> HILT -> SQLite -> UI. T05-AC05 and T05-AC06 live NVIDIA chat calls (HTTP 200 OK + soap_generation mode=llm after key slot 1/3 403 rotation) were verified locally on 08653a0 (task-482.log); secretless CI runs fallback mode (No NVIDIA key).",
   "reviewed_tests": {
@@ -412,6 +412,35 @@
     "T26-AC04": [
       "tests/test_booking_audit.py::test_dashboard_is_aggregate_and_low_confidence_goes_to_human",
       "tests/test_booking_audit.py::test_dashboard_counts_exact_schema_and_routing_accuracy"
+    ],
+    "T14-AC01": [
+      "tests/test_medication_escalation.py::test_emergency_inbox_and_isolation",
+      "tests/test_medication_escalation.py::test_family_permission_and_revocation",
+      "tests/test_medication_escalation.py::test_retry_clock_limit_response_and_reports",
+      "tests/test_medication_escalation.py::test_response_before_retry",
+      "tests/test_medication_escalation.py::test_change_review_preserves_versions",
+      "tests/test_medication_escalation.py::test_unassigned_doctor_and_family_retry_delivery"
+    ],
+    "T14-AC02": [
+      "tests/test_medication_escalation.py::test_emergency_inbox_and_isolation",
+      "tests/test_medication_escalation.py::test_retry_clock_limit_response_and_reports",
+      "tests/test_medication_escalation.py::test_response_before_retry",
+      "tests/test_medication_escalation.py::test_change_review_preserves_versions",
+      "tests/test_medication_escalation.py::test_unassigned_doctor_and_family_retry_delivery"
+    ],
+    "T14-AC03": [
+      "tests/test_medication_escalation.py::test_emergency_inbox_and_isolation",
+      "tests/test_medication_escalation.py::test_family_permission_and_revocation",
+      "tests/test_medication_escalation.py::test_change_review_preserves_versions",
+      "tests/test_medication_escalation.py::test_unassigned_doctor_and_family_retry_delivery"
+    ],
+    "T14-AC04": [
+      "tests/test_medication_escalation.py::test_emergency_inbox_and_isolation",
+      "tests/test_medication_escalation.py::test_family_permission_and_revocation",
+      "tests/test_medication_escalation.py::test_retry_clock_limit_response_and_reports",
+      "tests/test_medication_escalation.py::test_response_before_retry",
+      "tests/test_medication_escalation.py::test_change_review_preserves_versions",
+      "tests/test_medication_escalation.py::test_unassigned_doctor_and_family_retry_delivery"
     ]
   },
   "reviewed_browser": {
@@ -538,14 +567,26 @@
     ],
     "T26-AC04": [
       "frontend/e2e/care-workflows.integration.spec.ts::booking source, contention, reschedule, reminder and coordination persist end to end"
+    ],
+    "T14-AC01": [
+      "frontend/e2e/care-workflows.integration.spec.ts::task-14 medication escalation retries and approved schedule history"
+    ],
+    "T14-AC02": [
+      "frontend/e2e/care-workflows.integration.spec.ts::task-14 medication escalation retries and approved schedule history"
+    ],
+    "T14-AC03": [
+      "frontend/e2e/care-workflows.integration.spec.ts::task-14 medication escalation retries and approved schedule history"
+    ],
+    "T14-AC04": [
+      "frontend/e2e/care-workflows.integration.spec.ts::task-14 medication escalation retries and approved schedule history"
     ]
   },
   "reviewed_files": {
     "docs/project_requirements.json": "e2ee8042bd4ca442928ecbc9d86a8c698edbe7eb",
-    "feature_list.json": "375919b13d542e230acd2fa2e49b917c15bc99f2",
+    "feature_list.json": "e47e81dd10f17f8f853bd2b0bd405df5b30ec7d1",
     "frontend/app": "6589e0c8f038aeffa9db8bafbc3defed8f199919",
     "frontend/components": "ca373e4f9fce65bbb73c94f794380f82f2ba0449",
-    "frontend/e2e/care-workflows.integration.spec.ts": "66d984f15d56f604a8294809c2a63010f619e25c",
+    "frontend/e2e/care-workflows.integration.spec.ts": "0516f0e7727147d8c7ec2ea4746b5d580fef78ae",
     "frontend/e2e/medications.integration.spec.ts": "1cf0a6aaaf3a2e3f61e02da312eb8880eeda4054",
     "frontend/e2e/patient-experience.spec.ts": "88c0532a8bafcc00935ee5f95e79b5d10463582f",
     "frontend/e2e/tasks-1-7-live.spec.ts": "c74673a2c57e04c5c754c6a91ee707f0140f6ea5",
@@ -580,7 +621,14 @@
     "tests/test_triage.py": "2db786c2b9311a65404c42e4628508a9ccb47d95",
     "tests/test_triage_audit.py": "38db874b6196300f8725839c1c01e0f55a0af6b2",
     "tests/test_triage_handoff.py": "c48736d4b1b13cc66bdc644bbc9c6945f6a1c088",
-    "tests/test_triage_monitor.py": "7b78d0a4bc44c58588a89167398abd0ba3384ca8"
+    "tests/test_triage_monitor.py": "7b78d0a4bc44c58588a89167398abd0ba3384ca8",
+    "src/medications/router.py": "7353730084c88b9ec79b472951dfa7e2aa23611c",
+    "src/medications/followup.py": "3607b0487b7d00324792b4be8b8c2b0fe97ae149",
+    "tests/test_medication_escalation.py": "587d57c5562d7f4cbea1b1f13d2c30ab40cf5a96",
+    "frontend/app/medications/page.tsx": "eba13ae259965aebdd2c04d4b895aa7d78b63fa8",
+    "frontend/app/medications/followup.tsx": "1a55366dc71a94dace076852686887338f027dd2",
+    "frontend/lib/api.ts": "0f28c09a63cb07f2c63f96a6e332bd9cebff2448",
+    "frontend/playwright.config.ts": "abfa6f20cdeb5f7d2ac9419ae380b1c8498b9f0e"
   },
   "approved": [
     "T01-AC01",
@@ -663,6 +711,28 @@
     "T26-AC01",
     "T26-AC02",
     "T26-AC03",
-    "T26-AC04"
-  ]
+    "T26-AC04",
+    "T14-AC01",
+    "T14-AC02",
+    "T14-AC03",
+    "T14-AC04"
+  ],
+  "reviewed_checks": {
+    "T14-AC01": [
+      "frontend_tsc",
+      "frontend_build"
+    ],
+    "T14-AC02": [
+      "frontend_tsc",
+      "frontend_build"
+    ],
+    "T14-AC03": [
+      "frontend_tsc",
+      "frontend_build"
+    ],
+    "T14-AC04": [
+      "frontend_tsc",
+      "frontend_build"
+    ]
+  }
 }

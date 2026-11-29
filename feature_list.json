@@ -4130,7 +4130,7 @@
       "project": "260",
       "level": "Nâng cao",
       "description": "Báo tác dụng phụ, nhắc lại, báo cáo và duyệt đổi lịch",
-      "status": "todo",
+      "status": "done",
       "priority": 14,
       "dependencies": [
         "task-11",
@@ -4170,32 +4170,74 @@
           "id": "T14-AC01",
           "description": "`.\\.venv\\Scripts\\python.exe -m pytest tests/test_medication_escalation.py -q --basetemp=test-results/tmp-task-14 -o cache_dir=test-results/pytest-cache` → exit 0, 0 fail; nếu test chưa có, tạo file nêu trong lệnh ở phiên triển khai.",
           "historical_check": false,
-          "tests": [],
-          "browser": [],
-          "checks": []
+          "tests": [
+            "tests/test_medication_escalation.py::test_emergency_inbox_and_isolation",
+            "tests/test_medication_escalation.py::test_family_permission_and_revocation",
+            "tests/test_medication_escalation.py::test_retry_clock_limit_response_and_reports",
+            "tests/test_medication_escalation.py::test_response_before_retry",
+            "tests/test_medication_escalation.py::test_change_review_preserves_versions",
+            "tests/test_medication_escalation.py::test_unassigned_doctor_and_family_retry_delivery"
+          ],
+          "browser": [
+            "frontend/e2e/care-workflows.integration.spec.ts::task-14 medication escalation retries and approved schedule history"
+          ],
+          "checks": [
+            "frontend_tsc",
+            "frontend_build"
+          ]
         },
         {
           "id": "T14-AC02",
           "description": "Test chức năng: Báo triệu chứng nặng tạo cảnh báo; không phản hồi tạo retry giới hạn; đổi lịch có bác sĩ duyệt và báo cáo.",
           "historical_check": false,
-          "tests": [],
-          "browser": [],
-          "checks": []
+          "tests": [
+            "tests/test_medication_escalation.py::test_emergency_inbox_and_isolation",
+            "tests/test_medication_escalation.py::test_retry_clock_limit_response_and_reports",
+            "tests/test_medication_escalation.py::test_response_before_retry",
+            "tests/test_medication_escalation.py::test_change_review_preserves_versions",
+            "tests/test_medication_escalation.py::test_unassigned_doctor_and_family_retry_delivery"
+          ],
+          "browser": [
+            "frontend/e2e/care-workflows.integration.spec.ts::task-14 medication escalation retries and approved schedule history"
+          ],
+          "checks": [
+            "frontend_tsc",
+            "frontend_build"
+          ]
         },
         {
           "id": "T14-AC03",
           "description": "Test an toàn: Hạ đường huyết nặng luôn escalate; không tự đổi/ngưng thuốc; báo người thân chỉ khi có đồng ý/phân quyền.",
           "historical_check": false,
-          "tests": [],
-          "browser": [],
-          "checks": []
+          "tests": [
+            "tests/test_medication_escalation.py::test_emergency_inbox_and_isolation",
+            "tests/test_medication_escalation.py::test_family_permission_and_revocation",
+            "tests/test_medication_escalation.py::test_change_review_preserves_versions",
+            "tests/test_medication_escalation.py::test_unassigned_doctor_and_family_retry_delivery"
+          ],
+          "browser": [
+            "frontend/e2e/care-workflows.integration.spec.ts::task-14 medication escalation retries and approved schedule history"
+          ],
+          "checks": [
+            "frontend_tsc",
+            "frontend_build"
+          ]
         },
         {
           "id": "T14-AC04",
           "description": "Integration UI/API thật (tác vụ 14): Bệnh nhân báo triệu chứng nặng qua UI, người phụ trách nhận ca thật và cảnh báo khẩn hiện ngay. Với lịch không phản hồi, chạy scheduler thử theo thời gian kiểm soát và giới hạn retry đã được duyệt; đối chiếu số lần gửi trong DB/kênh thử. Yêu cầu đổi lịch chỉ có hiệu lực sau bác sĩ duyệt, báo cáo giữ phiên bản trước/sau; không gửi người thân thiếu consent, không tự ngưng thuốc.",
           "historical_check": false,
-          "tests": [],
-          "browser": [],
+          "tests": [
+            "tests/test_medication_escalation.py::test_emergency_inbox_and_isolation",
+            "tests/test_medication_escalation.py::test_family_permission_and_revocation",
+            "tests/test_medication_escalation.py::test_retry_clock_limit_response_and_reports",
+            "tests/test_medication_escalation.py::test_response_before_retry",
+            "tests/test_medication_escalation.py::test_change_review_preserves_versions",
+            "tests/test_medication_escalation.py::test_unassigned_doctor_and_family_retry_delivery"
+          ],
+          "browser": [
+            "frontend/e2e/care-workflows.integration.spec.ts::task-14 medication escalation retries and approved schedule history"
+          ],
           "checks": [
             "frontend_tsc",
             "frontend_build"
@@ -4206,7 +4248,73 @@
         ".\\.venv\\Scripts\\python.exe -m pytest tests/test_medication_escalation.py -q --basetemp=test-results/tmp-task-14 -o cache_dir=test-results/pytest-cache"
       ],
       "migration_note": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "local_working_tree_recheck",
+          "criteria": [
+            "T14-AC01",
+            "T14-AC02",
+            "T14-AC03",
+            "T14-AC04"
+          ],
+          "tested_at": "2026-11-30T03:14:37+07:00",
+          "snapshot": {
+            "branch": "feat/task-14-medication-escalation",
+            "head": "8d0ff66345ddac507aac1be79606d7733e97b11b",
+            "hashes": "test-results/task14-snapshot.json"
+          },
+          "checks": [
+            {
+              "command": ".\\.venv\\Scripts\\python.exe -m pytest tests/test_medication_escalation.py -q --basetemp=test-results/tmp-task-14 -o cache_dir=test-results/pytest-cache",
+              "result": "6 passed, 1 cache-write warning, exit 0",
+              "source": "test-results/task14.xml"
+            },
+            {
+              "command": ".\\.venv\\Scripts\\python.exe -m pytest tests/test_medications.py tests/test_medication_adherence.py -q",
+              "result": "12 passed, exit 0",
+              "source": "test-results/task14-regression.xml"
+            },
+            {
+              "command": "npx tsc --noEmit",
+              "result": "exit 0 (frontend/)"
+            },
+            {
+              "command": "npm run build",
+              "result": "29/29 pages, exit 0 (frontend/)"
+            },
+            {
+              "command": "npx playwright test --config=playwright.triage-integration.config.ts care-workflows.integration.spec.ts --grep \"task-14\"",
+              "result": "1 passed, exit 0 (frontend/, isolated SQLite)",
+              "source": "test-results/task14-browser.log"
+            },
+            {
+              "command": ".\\.venv\\Scripts\\python.exe scripts/test_feature_status.py",
+              "result": "15 tests OK"
+            }
+          ],
+          "limits": "SQLite and copied index, in-app notifications. Independent QA pending. Local pytest cache write denied."
+        },
+        {
+          "kind": "local_qa",
+          "criteria": [
+            "T14-AC01",
+            "T14-AC02",
+            "T14-AC03",
+            "T14-AC04"
+          ],
+          "source": "docs/feature-pilot-qa.json",
+          "tested_at": "2026-11-30T03:20:24+07:00",
+          "snapshot": "feat/task-14-medication-escalation (HEAD 8d0ff66 + task-14 implementation)",
+          "commands": [
+            ".\\.venv\\Scripts\\python.exe -m pytest tests/test_medication_escalation.py -v --basetemp=test-results/tmp-qa-task-14 -o cache_dir=test-results/pytest-cache-qa",
+            ".\\.venv\\Scripts\\python.exe -m pytest tests/test_medications.py -q --basetemp=test-results/tmp-qa-task-14-reg -o cache_dir=test-results/pytest-cache-qa",
+            "npx playwright test --config=playwright.triage-integration.config.ts care-workflows.integration.spec.ts --grep \"task-14\"",
+            ".\\.venv\\Scripts\\python.exe scripts/test_feature_status.py"
+          ],
+          "result": "Independent QA subagent 62a63e47 APPROVED T14-AC01..AC04: pytest 6 passed, regression 10 passed, Playwright integration E2E 1 passed (1.2m), test_feature_status.py 15 OK.",
+          "limits": "Synthetic SQLite DB and in-app notification channel; frontend_tsc/build verified in implementation run and pilot gate."
+        }
+      ],
       "blocked_reason": null
     },
     {
@@ -8263,24 +8371,73 @@
       "gap": ""
     },
     "T14-AC01": {
-      "tests": [],
-      "browser": [],
-      "gap": "Thiếu tests/test_medication_escalation.py."
+      "tests": [
+        "tests/test_medication_escalation.py::test_emergency_inbox_and_isolation",
+        "tests/test_medication_escalation.py::test_family_permission_and_revocation",
+        "tests/test_medication_escalation.py::test_retry_clock_limit_response_and_reports",
+        "tests/test_medication_escalation.py::test_response_before_retry",
+        "tests/test_medication_escalation.py::test_change_review_preserves_versions",
+        "tests/test_medication_escalation.py::test_unassigned_doctor_and_family_retry_delivery"
+      ],
+      "browser": [
+        "frontend/e2e/care-workflows.integration.spec.ts::task-14 medication escalation retries and approved schedule history"
+      ],
+      "checks": [
+        "frontend_tsc",
+        "frontend_build"
+      ],
+      "gap": ""
     },
     "T14-AC02": {
-      "tests": [],
-      "browser": [],
-      "gap": "Thiếu ca báo triệu chứng, retry có giới hạn và duyệt đổi lịch thuốc."
+      "tests": [
+        "tests/test_medication_escalation.py::test_emergency_inbox_and_isolation",
+        "tests/test_medication_escalation.py::test_retry_clock_limit_response_and_reports",
+        "tests/test_medication_escalation.py::test_response_before_retry",
+        "tests/test_medication_escalation.py::test_change_review_preserves_versions",
+        "tests/test_medication_escalation.py::test_unassigned_doctor_and_family_retry_delivery"
+      ],
+      "browser": [
+        "frontend/e2e/care-workflows.integration.spec.ts::task-14 medication escalation retries and approved schedule history"
+      ],
+      "checks": [
+        "frontend_tsc",
+        "frontend_build"
+      ],
+      "gap": ""
     },
     "T14-AC03": {
-      "tests": [],
-      "browser": [],
-      "gap": "Thiếu ca cấp cứu, bảo toàn liều và consent báo người thân trong luồng thuốc."
+      "tests": [
+        "tests/test_medication_escalation.py::test_emergency_inbox_and_isolation",
+        "tests/test_medication_escalation.py::test_family_permission_and_revocation",
+        "tests/test_medication_escalation.py::test_change_review_preserves_versions",
+        "tests/test_medication_escalation.py::test_unassigned_doctor_and_family_retry_delivery"
+      ],
+      "browser": [
+        "frontend/e2e/care-workflows.integration.spec.ts::task-14 medication escalation retries and approved schedule history"
+      ],
+      "checks": [
+        "frontend_tsc",
+        "frontend_build"
+      ],
+      "gap": ""
     },
     "T14-AC04": {
-      "tests": [],
-      "browser": [],
-      "gap": "Thiếu luồng UI/API/scheduler kiểm tra retry, consent và lịch sử đổi lịch thuốc."
+      "tests": [
+        "tests/test_medication_escalation.py::test_emergency_inbox_and_isolation",
+        "tests/test_medication_escalation.py::test_family_permission_and_revocation",
+        "tests/test_medication_escalation.py::test_retry_clock_limit_response_and_reports",
+        "tests/test_medication_escalation.py::test_response_before_retry",
+        "tests/test_medication_escalation.py::test_change_review_preserves_versions",
+        "tests/test_medication_escalation.py::test_unassigned_doctor_and_family_retry_delivery"
+      ],
+      "browser": [
+        "frontend/e2e/care-workflows.integration.spec.ts::task-14 medication escalation retries and approved schedule history"
+      ],
+      "checks": [
+        "frontend_tsc",
+        "frontend_build"
+      ],
+      "gap": ""
     },
     "T15-AC01": {
       "tests": [
@@ -8764,24 +8921,6 @@
     }
   },
   "affected_features": [
-    "task-1",
-    "task-2",
-    "task-3",
-    "task-4",
-    "task-5",
-    "task-8",
-    "task-10",
-    "task-11",
-    "task-13",
-    "task-15",
-    "task-16",
-    "task-17",
-    "task-19",
-    "task-20",
-    "task-21",
-    "task-23",
-    "task-24",
-    "task-25",
-    "task-26"
+    "task-14"
   ]
 }

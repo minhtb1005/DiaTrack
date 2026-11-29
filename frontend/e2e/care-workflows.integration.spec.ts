@@ -25,3 +25,53 @@ test('booking source, contention, reschedule, reminder and coordination persist 
   await other.page.getByLabel('Nhu cầu khám').fill('khám mắt do đái tháo đường');await other.page.getByRole('button',{name:'Tìm lịch'}).click();await expect(other.page.getByText('Hết lịch phù hợp, vui lòng chọn thời gian khác.')).toBeVisible();await expect(other.page.getByRole('button',{name:'Giữ chỗ'})).toHaveCount(0);
  }finally{await p.context.close();await other.context.close();await unclear.context.close();await reception.close()}
 });
+
+test('task-14 medication escalation retries and approved schedule history', async ({browser})=>{
+  const p=await patient(browser,'escalation');
+  const doctor=await browser.newContext();
+  const admin=await browser.newContext();
+  const d=await doctor.newPage();
+  try {
+    await login(d,'medication_doctor','Doctor@12345');
+    const format=(ms:number)=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh'}).format(new Date(ms));
+    const today=format(Date.now());
+    const body={patient_id:p.id,medicine:'Insulin thử nghiệm',prescribed_dose:'Theo đơn đã nhập',
+      prescription_reference:'T14 TEST',times:['00:00'],start_date:today,end_date:format(Date.now()+2*86400000),max_retries:2};
+    const created=await doctor.request.post(api+'/v1/medications/plans',{data:body});
+    expect(created.status()).toBe(201);
+    const base=api+'/v1/medications/plans/'+(await created.json()).id;
+    expect((await doctor.request.post(base+'/approve')).ok()).toBeTruthy();
+    await p.page.goto('/medications');
+    await p.page.getByLabel('Triệu chứng khi dùng thuốc').fill('Hạ đường huyết nặng');
+    await p.page.getByRole('button',{name:'Báo tác dụng phụ'}).click();
+    await expect(p.page.getByRole('alert').filter({hasText:'Gọi 115'})).toBeVisible();
+    await d.goto('/medications');
+    await expect(d.getByRole('region',{name:'Ca khẩn được giao'})).toContainText('Hạ đường huyết nặng');
+    await d.getByRole('button',{name:'Mở lịch bệnh nhân'}).first().click();
+    expect((await admin.request.post(api+'/v1/auth/login-json',{data:{username:'live_admin',password:'TestAdmin@123'}})).ok()).toBeTruthy();
+    for(const clock of ['00:00','00:30','01:00','02:00']){
+      expect((await admin.request.post(api+'/v1/medications/reminders/run',{params:{now:today+'T'+clock+':00+07:00'}})).ok()).toBeTruthy();
+    }
+    const report=async()=>(await p.context.request.get(base+'/report')).json();
+    const log=await report();
+    expect(log.reminders.map((e:any)=>e.kind)).toEqual(['due','retry_1','retry_2']);
+    expect(log.family_decisions.map((e:any)=>e.outcome)).toEqual(['missing_consent','missing_consent']);
+    const listing=async()=>(await (await p.context.request.get(api+'/v1/medications/patients/'+p.id)).json()).plans[0];
+    await p.page.getByLabel(/Giờ đề nghị/).fill('20:00');
+    await p.page.getByRole('button',{name:'Gửi yêu cầu đổi giờ'}).click();
+    await expect(p.page.getByText(/Chờ duyệt · Giờ trước/)).toBeVisible();
+    expect((await listing()).times).toEqual(['00:00']);
+    await d.reload();
+    await d.getByRole('button',{name:'Mở lịch bệnh nhân'}).first().click();
+    await d.getByRole('button',{name:'Duyệt đổi giờ'}).click();
+    await expect(d.getByText(/Giờ sau 20:00/)).toBeVisible();
+    await p.page.reload();
+    await expect(p.page.getByText(/Đã duyệt · Giờ trước 00:00/)).toBeVisible();
+    const plan=await listing();
+    expect(plan).toMatchObject({times:['20:00'],prescribed_dose:body.prescribed_dose,status:'approved'});
+    const change=(await report()).changes[0];
+    expect(change.before).toEqual(body);
+    expect(change.after).toEqual({...body,times:['20:00']});
+    expect(change.reviewer).toBe(plan.doctor_id);
+  } finally {await p.context.close();await doctor.close();await admin.close();}
+});
