@@ -40,6 +40,15 @@ def connection():
         conn.close()
 
 
+def _validate_times(values: list[str]) -> list[str]:
+    import re
+    if any(not re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d', v) for v in values):
+        raise ValueError('Giờ phải có dạng HH:MM (giờ Việt Nam)')
+    if len(set(values)) != len(values):
+        raise ValueError('Giờ nhắc không được trùng')
+    return sorted(values)
+
+
 class Plan(BaseModel):
     patient_id: str = Field(min_length=1, max_length=100)
     medicine: str = Field(min_length=1, max_length=200)
@@ -60,12 +69,7 @@ class Plan(BaseModel):
     @field_validator('times')
     @classmethod
     def valid_times(cls, values):
-        import re
-        if any(not re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d', v) for v in values):
-            raise ValueError('Giờ phải có dạng HH:MM (giờ Việt Nam)')
-        if len(set(values)) != len(values):
-            raise ValueError('Giờ nhắc không được trùng')
-        return sorted(values)
+        return _validate_times(values)
 
     @model_validator(mode='after')
     def valid_period(self):
@@ -282,7 +286,11 @@ class Symptoms(BaseModel, extra='forbid', str_strip_whitespace=True):
 
 class ChangeTimes(BaseModel, extra='forbid'):
     times: list[str] = Field(min_length=1, max_length=6)
-    validate_times = field_validator('times')(Plan.valid_times)
+
+    @field_validator('times')
+    @classmethod
+    def valid_times(cls, values):
+        return _validate_times(values)
 
 
 class Decision(BaseModel, extra='forbid'):
