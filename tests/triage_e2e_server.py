@@ -33,6 +33,8 @@ def main() -> None:
     os.environ["MONITOR_SCHEDULER_DISABLE"] = "true"
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
+    os.environ.setdefault("VOICE_STT_MODEL", "vinai/PhoWhisper-small")
+    os.environ.setdefault("VOICE_STT_ALLOW_DOWNLOAD", "1")
     from dotenv import load_dotenv
     load_dotenv(root / ".env")
     if not os.environ.get("SECRET_KEY") or os.environ.get("SECRET_KEY") == "dev-secret-key-change-in-production-please-set-env":

@@ -78,6 +78,8 @@ async def transcribe_voice(audio: UploadFile = File(...),
         text = provider.transcribe(data, ctype) or ""
     except Exception as e:
         if require_real:
+            import logging
+            logging.getLogger(__name__).warning("WhisperSTTProvider failed: %s", type(e).__name__)
             raise HTTPException(503, "Không thể nhận dạng audio bằng STT cục bộ.") from e
         raise HTTPException(status_code=500, detail=f"transcribe failed: {e}") from e
     # tmp-free by construction (bytes only, never written); transcript-only.
