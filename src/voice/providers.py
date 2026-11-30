@@ -114,28 +114,91 @@ class PhoSTTStub:
             "install Zipformer-vi + deps, then enable in get_stt_provider)")
 
 
+def _find_ffmpeg() -> str:
+    import shutil
+    found = shutil.which("ffmpeg")
+    if found:
+        return found
+    cache_dir = Path.home() / ".cache" / "ms-playwright"
+    if cache_dir.is_dir():
+        for exe in sorted(cache_dir.glob("ffmpeg-*/ffmpeg*"), reverse=True):
+            if exe.is_file():
+                return str(exe)
+    return "ffmpeg"
+
+
+def _decode_pcm_wav_16k(audio_bytes: bytes):
+    import numpy as np
+    if len(audio_bytes) < 12 or audio_bytes[:4] != b"RIFF" or audio_bytes[8:12] != b"WAVE":
+        return None
+    try:
+        with wave.open(io.BytesIO(audio_bytes), "rb") as w:
+            if w.getcomptype() != "NONE" or w.getsampwidth() not in (1, 2, 4):
+                return None
+            frames = w.readframes(w.getnframes())
+            rate, channels, width = w.getframerate(), w.getnchannels(), w.getsampwidth()
+    except Exception:
+        return None
+    if width == 1:
+        pcm = (np.frombuffer(frames, dtype=np.uint8).astype(np.float32) - 128.0) / 128.0
+    elif width == 2:
+        pcm = np.frombuffer(frames, dtype=np.int16).astype(np.float32) / 32768.0
+    else:
+        pcm = np.frombuffer(frames, dtype=np.int32).astype(np.float32) / 2147483648.0
+    if channels > 1:
+        pcm = pcm.reshape(-1, channels).mean(axis=1)
+    if rate != 16000 and pcm.size:
+        target_len = max(1, int(round(pcm.size * 16000 / rate)))
+        pcm = np.interp(np.linspace(0, pcm.size - 1, target_len), np.arange(pcm.size), pcm).astype(np.float32)
+    return pcm
+
+
+def _load_whisper_pipeline(model_name: str):
+    from transformers import pipeline
+    try:
+        return pipeline("automatic-speech-recognition", model=model_name, device=-1)
+    except Exception:
+        if os.getenv("VOICE_STT_ALLOW_DOWNLOAD", "").strip() != "1":
+            raise
+        # triage_e2e_server enables offline flags globally; temporarily allow Hub download for STT model only.
+        import huggingface_hub.constants as hc
+        import transformers.utils.hub as tuh
+        prev_env = {k: os.environ.pop(k, None) for k in ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE")}
+        prev_hc, prev_tuh = hc.HF_HUB_OFFLINE, tuh._is_offline_mode
+        hc.HF_HUB_OFFLINE = False
+        tuh._is_offline_mode = False
+        try:
+            return pipeline("automatic-speech-recognition", model=model_name, device=-1)
+        finally:
+            hc.HF_HUB_OFFLINE = prev_hc
+            tuh._is_offline_mode = prev_tuh
+            for k, v in prev_env.items():
+                if v is not None:
+                    os.environ[k] = v
+
+
 class WhisperSTTProvider:
-    """Local multilingual Whisper; audio is decoded in-memory through ffmpeg."""
+    """Local Vietnamese Whisper; decodes PCM WAV in-memory or via ffmpeg."""
 
     _pipeline = None
+    _pipeline_model = None
 
     def __init__(self):
-        if self.__class__._pipeline is None:
-            from transformers import pipeline
-            self.__class__._pipeline = pipeline(
-                "automatic-speech-recognition",
-                model=os.getenv("VOICE_STT_MODEL", "openai/whisper-tiny"),
-                device=-1,
-            )
+        model_name = os.getenv("VOICE_STT_MODEL", "vinai/PhoWhisper-small")
+        if self.__class__._pipeline is None or self.__class__._pipeline_model != model_name:
+            self.__class__._pipeline = _load_whisper_pipeline(model_name)
+            self.__class__._pipeline_model = model_name
 
     def transcribe(self, audio_bytes: bytes, content_type: str = "") -> str:
         import numpy as np
-        decoded = subprocess.run(
-            ["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", "pipe:0",
-             "-f", "f32le", "-ac", "1", "-ar", "16000", "pipe:1"],
-            input=audio_bytes, capture_output=True, check=True,
-        ).stdout
-        audio = np.frombuffer(decoded, dtype=np.float32)
+        audio = _decode_pcm_wav_16k(audio_bytes)
+        if audio is None:
+            decoded = subprocess.run(
+                [_find_ffmpeg(), "-hide_banner", "-loglevel", "error", "-i", "pipe:0",
+                 "-f", "f32le", "-ac", "1", "-ar", "16000", "pipe:1"],
+                input=audio_bytes, capture_output=True, check=True,
+            ).stdout
+            audio = np.frombuffer(decoded, dtype=np.float32)
         if not audio.size:
             return ""
         result = self.__class__._pipeline(

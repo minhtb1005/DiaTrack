@@ -62,7 +62,9 @@ Tất cả cần login; user thường chỉ được thao tác trên `user_id` 
 
 ### Workflow SOAP, dinh dưỡng và đặt lịch
 
-- `/v1/soap/drafts`: bệnh nhân tạo nháp từ transcript hoặc audio được STT rồi xác nhận; doctor/admin mở, sửa, nhập Plan và ký. `/review` trả đối chiếu thuốc đã duyệt/HbA1c đã ghi, gợi ý ICD tham khảo có nguồn, diff và audit. Bản đã ký bất biến; `/export` chỉ cho doctor/admin tải PDF của bản đã ký và PDF được sinh trong bộ nhớ.
+- Trang SOAP gửi WAV/WebM đến `POST /v1/voice/transcribe?require_real=true` (Whisper local qua ffmpeg, model chọn bằng `VOICE_STT_MODEL`). Nếu STT lỗi, API trả 503. Người dùng đọc, sửa transcript rồi bấm “Tạo nháp”.
+- `/v1/soap/drafts` tạo SOAP với Plan trống. Doctor/admin kiểm tra bằng `/review`, sửa và lưu Plan trước khi ký. Thiếu Plan trả 400. Sau ký, sửa hoặc ký lại trả 409.
+- `GET /v1/soap/drafts/{id}/export` trả 400 cho nháp, 403 cho bệnh nhân hoặc bác sĩ khác người ký. Người ký và admin tải `application/pdf` với tên `soap-{id}.pdf`. Nội dung gồm mã hồ sơ/bệnh nhân, S/O/A/P, dữ kiện đối chiếu, phần thiếu, người ký và thời điểm ký.
 - `/v1/nutrition/profile`, `/meal-plans`, `/meal-logs`: hồ sơ dị ứng thuộc bệnh nhân; số dinh dưỡng lấy từ dataset có nguồn, món không biết trả `nutrition=null`; specialist/doctor/admin duyệt meal plan.
 - `/v1/bookings/suggest`, `/hold`, `/{id}/confirm`: bệnh nhân tìm slot, giữ chỗ và xác nhận. Chỉ `receptionist`/admin duyệt, chạy reminder và xem `/coordination/dashboard`; unique index ngăn hai lịch đang hiệu lực dùng cùng slot.
 
