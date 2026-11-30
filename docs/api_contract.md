@@ -62,7 +62,9 @@ Tất cả cần login; user thường chỉ được thao tác trên `user_id` 
 
 ### Workflow SOAP, dinh dưỡng và đặt lịch
 
-- `/v1/soap/drafts`: bệnh nhân tạo nháp từ transcript hoặc audio được STT rồi xác nhận; doctor/admin mở, sửa, nhập Plan và ký. `/review` trả đối chiếu thuốc đã duyệt/HbA1c đã ghi, gợi ý ICD tham khảo có nguồn, diff và audit. Bản đã ký bất biến; `/export` chỉ cho doctor/admin tải PDF của bản đã ký và PDF được sinh trong bộ nhớ.
+- Trang SOAP gửi WAV/WebM đến `POST /v1/voice/transcribe?require_real=true` (Whisper local qua ffmpeg, model chọn bằng `VOICE_STT_MODEL`). Nếu STT lỗi, API trả 503. Người dùng đọc, sửa transcript rồi bấm “Tạo nháp”.
+- `/v1/soap/drafts` tạo SOAP với Plan trống. Doctor/admin kiểm tra bằng `/review`, sửa và lưu Plan trước khi ký. Thiếu Plan trả 400. Sau ký, sửa hoặc ký lại trả 409.
+- `GET /v1/soap/drafts/{id}/export` trả 400 cho nháp, 403 cho bệnh nhân hoặc bác sĩ khác người ký. Người ký và admin tải `application/pdf` với tên `soap-{id}.pdf`. Nội dung gồm mã hồ sơ/bệnh nhân, S/O/A/P, dữ kiện đối chiếu, phần thiếu, người ký và thời điểm ký.
 - `/v1/nutrition/profile`, `/meal-plans`, `/meal-logs`: hồ sơ dị ứng thuộc bệnh nhân; số dinh dưỡng lấy từ dataset có nguồn, món không biết trả `nutrition=null`; specialist/doctor/admin duyệt meal plan.
 - `/v1/bookings/suggest`, `/hold`, `/{id}/confirm`: bệnh nhân tìm slot, giữ chỗ và xác nhận. Chỉ `receptionist`/admin duyệt, chạy reminder và xem `/coordination/dashboard`; unique index ngăn hai lịch đang hiệu lực dùng cùng slot.
 
@@ -127,3 +129,11 @@ Tiền tố `/v1/medications`. Bác sĩ phụ trách là bác sĩ đã tạo l�
 | GET `/plans/{id}/report` | Trả `symptoms, changes, family, family_decisions, reminders, daily`. Mỗi quyết định có bản trước, đề nghị, bản sau, người và giờ xử lý. Mỗi bản báo cáo ngày có lần sửa, số liệu cũ và mới. |
 
 Cảnh báo khẩn yêu cầu gọi 115 hoặc đến cơ sở y tế ngay. Báo triệu chứng và scheduler đều giữ nguyên thuốc, liều và trạng thái đơn.
+
+### Phiên phân luồng có cấu trúc
+
+`POST /v1/triage` nhận và trả thêm `session_id` tùy chọn. Bệnh nhân đã đăng nhập có thể gửi dữ kiện bổ sung với cùng ID. Phiên đang thu thập trả câu hỏi, chưa có mức ưu tiên hoặc mã ca. Khi đủ dữ kiện, phản hồi có cả hai ID và ca ở trạng thái pending. Gửi lại phiên đã nộp trả 409. ID lạ hoặc thuộc người khác trả 404. Cảnh báo khẩn đi trước thao tác ghi phiên. Khách ẩn danh chỉ nhận phản hồi.
+
+- `GET /v1/triage/sessions/collecting` trả `sessions` gồm id và created_at, chỉ reviewer đã xác minh được đọc.
+- `GET /v1/triage/sessions/{id}/handoff` dành cho chủ phiên hoặc reviewer. Phiếu có cùng trường với phiếu ca, thêm session_id. Phiếu nháp có case_id và proposed_priority bằng null, liệt kê dữ kiện thiếu.
+- `GET /v1/triage/sources/{id}` trả id, title, content từ yêu cầu dự án. Hai ID hợp lệ là triage-protocol (problem của 258-triage) và scope-rules (safety_thresholds_mgdl). ID khác trả 404. Liên kết nguồn trên phiếu mở trang chỉ đọc `/sources/{id}`.

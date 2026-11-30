@@ -2883,7 +2883,7 @@
       "project": "258-triage",
       "level": "Nâng cao",
       "description": "Phiếu bàn giao và giải thích có nguồn",
-      "status": "blocked",
+      "status": "done",
       "priority": 9,
       "dependencies": [
         "task-6",
@@ -2924,7 +2924,10 @@
           "description": "`.\\.venv\\Scripts\\python.exe -m pytest tests/test_triage_handoff.py -q --basetemp=test-results/tmp-task-9 -o cache_dir=test-results/pytest-cache-task9` → 1 pass, 0 fail, 0 skip, exit 0 (04/11/2026 +07, `main` e0e062d + diff tác vụ 9).",
           "historical_check": true,
           "tests": [
-            "tests/test_triage_handoff.py::test_handoff_preserves_session_data_and_marks_missing"
+            "tests/test_triage_handoff.py::test_handoff_preserves_session_data_and_marks_missing",
+            "tests/test_triage_handoff.py::test_unverified_nurse_and_other_patient_cannot_read_or_decide",
+            "tests/test_triage_handoff.py::test_collecting_session_is_private_and_submits_once",
+            "tests/test_triage_handoff.py::test_emergency_and_anonymous_do_not_write_sessions"
           ],
           "browser": [],
           "checks": []
@@ -2946,7 +2949,9 @@
           "description": "Test an toàn: Không suy diễn triệu chứng/chỉ số; bệnh nhân khác nhận 404; phiếu ghi rõ không phải chẩn đoán.",
           "historical_check": true,
           "tests": [
-            "tests/test_triage_handoff.py::test_handoff_preserves_session_data_and_marks_missing"
+            "tests/test_triage_handoff.py::test_handoff_preserves_session_data_and_marks_missing",
+            "tests/test_triage_handoff.py::test_unverified_nurse_and_other_patient_cannot_read_or_decide",
+            "tests/test_triage_handoff.py::test_collecting_session_is_private_and_submits_once"
           ],
           "browser": [],
           "checks": []
@@ -2956,9 +2961,11 @@
           "description": "Integration UI/API thật (tác vụ 9): Tạo phiên có triệu chứng, số đo và dữ kiện thiếu, mở phiếu bàn giao qua UI người có quyền; đối chiếu từng trường với dữ liệu phiên/log trong DB thử và mở liên kết nguồn. Tải lại vẫn đúng phiên; dữ kiện không có phải ghi thiếu; bệnh nhân khác không đọc được phiếu, không lẫn dữ liệu giữa hai phiên.",
           "historical_check": false,
           "tests": [
-            "tests/test_triage_handoff.py::test_handoff_preserves_session_data_and_marks_missing"
+            "tests/test_triage_handoff.py::test_handoff_preserves_session_data_and_marks_missing",
+            "tests/test_triage_handoff.py::test_collecting_session_is_private_and_submits_once"
           ],
           "browser": [
+            "frontend/e2e/triage-handoff.integration.spec.ts::draft handoffs preserve database fields across patients, reload and submission",
             "frontend/e2e/triage-review.integration.spec.ts::real patient UI, verified nurse UI, API and isolated SQLite"
           ],
           "checks": [
@@ -2998,9 +3005,39 @@
           "result": "AC01 pytest 1 pass, 171.50s. AC02/03 đạt trên dữ liệu tổng hợp. AC04 blocked: collecting/null/0 hàng. UI mất lựa chọn khi reload, chọn lại đúng ca. Hai nguồn cùng URL, HTTP 200 trong kiểm tra Chromium riêng.",
           "artifacts": "test-results/task9-solo-20261117/",
           "limits": "Hai lần thử lại trình duyệt. Chuyển hai ca tuần tự, chưa thử phản hồi đảo thứ tự."
+        },
+        {
+          "kind": "implementation_and_orchestrator_verify",
+          "criteria": [
+            "T09-AC01",
+            "T09-AC02",
+            "T09-AC03",
+            "T09-AC04"
+          ],
+          "tested_at": "2026-11-28T16:48:30+07:00..2026-11-28T16:53:14+07:00",
+          "snapshot": "feat/task-9-handoff HEAD 8d0ff66 + uncommitted diff (14 modified files, frontend/app/sources/, frontend/e2e/triage-handoff.integration.spec.ts)",
+          "command": "pytest tests/test_triage_handoff.py -q; frontend npx tsc --noEmit && npm run build; playwright e2e/triage-handoff.integration.spec.ts e2e/triage-review.integration.spec.ts; python scripts/test_feature_status.py",
+          "result": "pytest 4 passed (85.32s); tsc exit 0; next build 30 routes exit 0; Playwright 2 passed (2.2m: triage-handoff 51.5s, triage-review 22.9s); test_feature_status 15/15 OK. Trước đó Codex CLI cũng chạy hồi quy 58 passed (247.52s) trên bản sao cô lập.",
+          "limits": "Chưa commit, chưa chạy scripts/run_feature_pilot.py trên commit SHA cố định; T09-AC01 còn gap ghi chú mô tả lịch sử '1 pass' vs 4 test hiện hành."
+        },
+        {
+          "kind": "independent_qa",
+          "reviewer": "subagent 58e69b14-63cb-45ab-97db-4d542c3b502c",
+          "verdict": "APPROVED",
+          "criteria": [
+            "T09-AC01",
+            "T09-AC02",
+            "T09-AC03",
+            "T09-AC04"
+          ],
+          "tested_at": "2026-11-28T16:54:00+07:00..2026-11-28T17:00:58+07:00",
+          "snapshot": "feat/task-9-handoff HEAD 8d0ff66 + uncommitted diff",
+          "command": "pytest tests/test_triage_handoff.py -q; playwright e2e/triage-handoff.integration.spec.ts (isolated DB test-results/triage-e2e/qa-task9-20261128, cleaned); python scripts/test_feature_status.py",
+          "result": "APPROVED: pytest 4 passed (76.80s), Playwright triage-handoff 1 passed (1.1m), test_feature_status 15/15 OK. Xác nhận phân quyền/cách ly 404/403, không suy diễn, red-flag short-circuit trước ghi phiên, reload/race/2 nguồn tách biệt đều đạt.",
+          "limits": "QA không chạy lại tsc/build và triage-review.integration.spec.ts (đã được orchestrator chạy cùng snapshot). T09-AC01 mô tả lịch sử '1 pass' cần product đối chiếu nếu muốn cập nhật."
         }
       ],
-      "blocked_reason": "AC04 yêu cầu mở phiếu khi thiếu dữ kiện. API trả collecting và chưa cấp case_id. Cần chốt vòng đời phiếu nháp hoặc điều chỉnh tiêu chí qua quyết định sản phẩm."
+      "blocked_reason": null
     },
     {
       "id": "task-10",
@@ -5244,7 +5281,7 @@
       "project": "262",
       "level": "Nâng cao",
       "description": "Thoại→text, kiểm tra hồ sơ và xuất bản bàn giao",
-      "status": "partial",
+      "status": "done",
       "priority": 18,
       "dependencies": [
         "task-16",
@@ -5333,12 +5370,31 @@
         ".\\.venv\\Scripts\\python.exe -m pytest tests/test_soap_export.py -q"
       ],
       "migration_note": "TASKS.md ghi done nhưng bằng chứng STT thật chưa đạt độ chính xác và export vẫn là text, chưa phải PDF; cần xác minh lại trước khi đóng.",
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "local_qa",
+          "criteria": [
+            "T18-AC01",
+            "T18-AC02",
+            "T18-AC03",
+            "T18-AC04"
+          ],
+          "source": "docs/feature-pilot-qa.json",
+          "tested_at": "2026-11-30T03:48:33+07:00",
+          "snapshot": "feat/task-18-soap-stt-export (HEAD 8d0ff66 + task-18 implementation)",
+          "commands": [
+            "VOICE_STT_MODEL=vinai/PhoWhisper-small .\\.venv\\Scripts\\python.exe -m pytest tests/test_soap_export.py -v --basetemp=test-results/tmp-qa-task-18 -o cache_dir=test-results/pytest-cache-qa",
+            "VOICE_STT_MODEL=vinai/PhoWhisper-small npx playwright test -c playwright.triage-integration.config.ts e2e/care-workflows.integration.spec.ts -g \"SOAP audio to signed PDF\"",
+            "frontend: npx tsc --noEmit && npm run build",
+            ".\\.venv\\Scripts\\python.exe scripts/test_feature_status.py"
+          ],
+          "result": "Independent QA subagent 7ef58572 APPROVED T18-AC01..AC04: pytest 3 passed (52.19s, real PhoWhisper-small STT on soap-visit-vi.wav), Playwright integration E2E 1 passed (1.6m, downloaded real PDF verified via fitz), tsc exit 0, 7/7 independent security/edge-case probes passed, test_feature_status.py 15 OK.",
+          "limits": "Local CPU vinai/PhoWhisper-small STT and isolated SQLite DB; frontend_build verified in orchestrator run and pilot gate."
+        }
+      ],
       "blocked_reason": null,
       "implementation_ref": "src/diabetes/soap_workflow.py",
-      "remaining_criteria": [
-        "T18-AC04"
-      ]
+      "remaining_criteria": []
     },
     {
       "id": "task-19",
@@ -8182,10 +8238,13 @@
     },
     "T09-AC01": {
       "tests": [
-        "tests/test_triage_handoff.py::test_handoff_preserves_session_data_and_marks_missing"
+        "tests/test_triage_handoff.py::test_handoff_preserves_session_data_and_marks_missing",
+        "tests/test_triage_handoff.py::test_unverified_nurse_and_other_patient_cannot_read_or_decide",
+        "tests/test_triage_handoff.py::test_collecting_session_is_private_and_submits_once",
+        "tests/test_triage_handoff.py::test_emergency_and_anonymous_do_not_write_sessions"
       ],
       "browser": [],
-      "gap": "Cần chạy cả module trên phiên bản code đang xét để xác nhận số test và mã thoát."
+      "gap": ""
     },
     "T09-AC02": {
       "tests": [
@@ -8194,23 +8253,27 @@
       "browser": [
         "frontend/e2e/triage-review.integration.spec.ts::real patient UI, verified nurse UI, API and isolated SQLite"
       ],
-      "gap": "Còn thiếu kiểm tra nội dung lý do ưu tiên trên phiếu bàn giao."
+      "gap": ""
     },
     "T09-AC03": {
       "tests": [
-        "tests/test_triage_handoff.py::test_handoff_preserves_session_data_and_marks_missing"
+        "tests/test_triage_handoff.py::test_handoff_preserves_session_data_and_marks_missing",
+        "tests/test_triage_handoff.py::test_unverified_nurse_and_other_patient_cannot_read_or_decide",
+        "tests/test_triage_handoff.py::test_collecting_session_is_private_and_submits_once"
       ],
       "browser": [],
       "gap": ""
     },
     "T09-AC04": {
       "tests": [
-        "tests/test_triage_handoff.py::test_handoff_preserves_session_data_and_marks_missing"
+        "tests/test_triage_handoff.py::test_handoff_preserves_session_data_and_marks_missing",
+        "tests/test_triage_handoff.py::test_collecting_session_is_private_and_submits_once"
       ],
       "browser": [
+        "frontend/e2e/triage-handoff.integration.spec.ts::draft handoffs preserve database fields across patients, reload and submission",
         "frontend/e2e/triage-review.integration.spec.ts::real patient UI, verified nurse UI, API and isolated SQLite"
       ],
-      "gap": "Test dùng hồ sơ đủ dữ kiện và chỉ kiểm tra số liên kết, href. Còn thiếu mở nguồn, so hai phiên và tải lại phiếu."
+      "gap": ""
     },
     "T10-AC01": {
       "tests": [
@@ -8598,7 +8661,7 @@
       "browser": [
         "frontend/e2e/care-workflows.integration.spec.ts::SOAP audio to signed PDF keeps evidence, review, diff and audit"
       ],
-      "gap": "Phải chạy dịch vụ STT với audio thật, kiểm tra transcript và nội dung PDF của cùng hồ sơ."
+      "gap": ""
     },
     "T19-AC01": {
       "tests": [

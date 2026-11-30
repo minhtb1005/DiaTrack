@@ -321,6 +321,14 @@ export async function getTriageReview(id: string) {
 export async function getTriageHandoff(id: string) {
   return apiGet(`/v1/triage/reviews/${encodeURIComponent(id)}/handoff`, undefined, "triage handoff");
 }
+export const getSessionHandoff = (id: string) => apiGet(`/v1/triage/sessions/${encodeURIComponent(id)}/handoff`);
+export const listCollectingSessions = () => apiGet("/v1/triage/sessions/collecting");
+export async function getTriageSource(id: string) {
+  const response = await fetch(`${API}/v1/triage/sources/${encodeURIComponent(id)}`, { cache: "no-store" });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`Source unavailable (HTTP ${response.status})`);
+  return response.json();
+}
 export const getTriageAuditReport = () => apiGet('/v1/triage/audit/report');
 export const API_BASE = API;
 

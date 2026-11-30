@@ -99,3 +99,11 @@ Nếu checkout mới chưa có bundle, làm theo `deployment/README.md`. Không 
 | `notifications` (auth DB) | Kênh nhận thông báo trong ứng dụng. Ghi thông báo khi xử lý ca hoặc retry trong giao dịch SQLite có gắn auth DB. Người thân chỉ nhận lời nhắc liên hệ chung. |
 
 Báo cáo chứa dữ liệu sức khỏe, chỉ hiển thị trong phạm vi bệnh nhân và bác sĩ phụ trách. Các ca khẩn và yêu cầu đổi giờ lưu tách biệt để báo tác dụng phụ không thể tự thay đổi đơn.
+
+### Bản bàn giao SOAP
+
+Khi tạo nháp, `soap_notes.evidence_json` lưu mục `clinical_checks` cùng transcript đã xác nhận và liên kết glucose. Đối chiếu dùng thuốc ở trạng thái approved của đúng bệnh nhân và HbA1c gần nhất theo ngày lấy mẫu (LOINC 4548-4, đơn vị %). Giá trị nghe được lưu riêng ở `hba1c_reported`. Review và PDF dùng cùng dữ kiện đã lưu kể cả khi có xét nghiệm mới. Với hồ sơ cũ thiếu snapshot, review ghi rõ giới hạn và PDF ghi “chưa ghi nhận”.
+
+### triage_sessions
+
+Bảng SQLite trong auth DB lưu id, requester_id, message nguyên văn, symptoms_json (triệu chứng đã nhận diện), latest_glucose_mgdl, symptom_onset, status, case_id, created_at và updated_at (UTC). Phiên collecting có case_id null. Khi đủ dữ kiện, cùng giao dịch tạo triage_reviews và chuyển phiên thành submitted với case_id duy nhất. Truy cập của bệnh nhân lọc theo requester_id đã xác thực. Phiên bỏ dở vẫn được lưu. Chính sách xóa và thời hạn lưu đang mở cho payload-privacy.

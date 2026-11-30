@@ -1,7 +1,7 @@
 {
   "time": "2026-11-30T20:24:45+07:00",
-  "reviewer": "independent QA subagents (3c343a68, 55383441, 94d9bd08 on 08653a0; harness/CI audit a047b3a2 on e394d43bc7a85c113dbac9bcfed5c0797e37746d; E2E hydration QA cfe76f59 on care-workflows.integration.spec.ts); task-14 QA 62a63e47; task-14 Pydantic fix QA d6b989fa",
-  "result": "81/81 criteria approved across 19 affected done features (pytest 195 passed, mock E2E 10 passed, integration E2E 11 passed, live NVIDIA SOAP E2E 1 passed, frontend tsc/build passed).",
+  "reviewer": "independent QA subagents (3c343a68, 55383441, 94d9bd08 on 08653a0; harness/CI audit a047b3a2 on e394d43bc7a85c113dbac9bcfed5c0797e37746d; E2E hydration QA cfe76f59 on care-workflows.integration.spec.ts); task-18 QA 7ef58572; task-18 STT CI fix QA 56126f46; task-14 QA 62a63e47 & d6b989fa",
+  "result": "81/81 criteria approved across 19 affected done features (pytest 195 passed, mock E2E 10 passed, integration E2E 11 passed, live NVIDIA SOAP E2E 1 passed, frontend tsc/build passed). Task-9 (4 criteria T09-AC01..04) APPROVED by independent QA 58e69b14 (pytest 4 passed, Playwright triage-handoff 1 passed, test_feature_status 15/15 OK).",
   "limits": "Isolated SQLite DBs and synthetic patient/corpus/nutrition data; pilot_fixture.py mocks corpus preflight in pytest. T04-AC04 secretless CI E2E uses _offline_e2e_rag in tests/triage_e2e_server.py (when TRIAGE_E2E_LIVE_RAG != 1) to feed real /v1/query -> HILT -> SQLite -> UI. T05-AC05 and T05-AC06 live NVIDIA chat calls (HTTP 200 OK + soap_generation mode=llm after key slot 1/3 403 rotation) were verified locally on 08653a0 (task-482.log); secretless CI runs fallback mode (No NVIDIA key).",
   "reviewed_tests": {
     "T01-AC01": [
@@ -413,6 +413,37 @@
       "tests/test_booking_audit.py::test_dashboard_is_aggregate_and_low_confidence_goes_to_human",
       "tests/test_booking_audit.py::test_dashboard_counts_exact_schema_and_routing_accuracy"
     ],
+    "T09-AC01": [
+      "tests/test_triage_handoff.py::test_handoff_preserves_session_data_and_marks_missing",
+      "tests/test_triage_handoff.py::test_unverified_nurse_and_other_patient_cannot_read_or_decide",
+      "tests/test_triage_handoff.py::test_collecting_session_is_private_and_submits_once",
+      "tests/test_triage_handoff.py::test_emergency_and_anonymous_do_not_write_sessions"
+    ],
+    "T09-AC02": [
+      "tests/test_triage_handoff.py::test_handoff_preserves_session_data_and_marks_missing"
+    ],
+    "T09-AC03": [
+      "tests/test_triage_handoff.py::test_handoff_preserves_session_data_and_marks_missing",
+      "tests/test_triage_handoff.py::test_unverified_nurse_and_other_patient_cannot_read_or_decide",
+      "tests/test_triage_handoff.py::test_collecting_session_is_private_and_submits_once"
+    ],
+    "T09-AC04": [
+      "tests/test_triage_handoff.py::test_handoff_preserves_session_data_and_marks_missing",
+      "tests/test_triage_handoff.py::test_collecting_session_is_private_and_submits_once"
+    ],
+    "T18-AC01": [
+      "tests/test_soap_export.py::test_only_signed_note_can_be_exported_as_pdf"
+    ],
+    "T18-AC02": [
+      "tests/test_soap_export.py::test_only_signed_note_can_be_exported_as_pdf"
+    ],
+    "T18-AC03": [
+      "tests/test_soap_export.py::test_only_signed_note_can_be_exported_as_pdf",
+      "tests/test_soap_export.py::test_missing_fields_match_transcript_and_db_facts"
+    ],
+    "T18-AC04": [
+      "tests/test_soap_export.py::test_only_signed_note_can_be_exported_as_pdf"
+    ],
     "T14-AC01": [
       "tests/test_medication_escalation.py::test_emergency_inbox_and_isolation",
       "tests/test_medication_escalation.py::test_family_permission_and_revocation",
@@ -568,6 +599,21 @@
     "T26-AC04": [
       "frontend/e2e/care-workflows.integration.spec.ts::booking source, contention, reschedule, reminder and coordination persist end to end"
     ],
+    "T09-AC02": [
+      "frontend/e2e/triage-review.integration.spec.ts::real patient UI, verified nurse UI, API and isolated SQLite"
+    ],
+    "T09-AC04": [
+      "frontend/e2e/triage-handoff.integration.spec.ts::draft handoffs preserve database fields across patients, reload and submission",
+      "frontend/e2e/triage-review.integration.spec.ts::real patient UI, verified nurse UI, API and isolated SQLite"
+    ],
+    "T18-AC01": [],
+    "T18-AC02": [
+      "frontend/e2e/care-workflows.integration.spec.ts::SOAP audio to signed PDF keeps evidence, review, diff and audit"
+    ],
+    "T18-AC03": [],
+    "T18-AC04": [
+      "frontend/e2e/care-workflows.integration.spec.ts::SOAP audio to signed PDF keeps evidence, review, diff and audit"
+    ],
     "T14-AC01": [
       "frontend/e2e/care-workflows.integration.spec.ts::task-14 medication escalation retries and approved schedule history"
     ],
@@ -583,10 +629,10 @@
   },
   "reviewed_files": {
     "docs/project_requirements.json": "e2ee8042bd4ca442928ecbc9d86a8c698edbe7eb",
-    "feature_list.json": "e47e81dd10f17f8f853bd2b0bd405df5b30ec7d1",
-    "frontend/app": "6589e0c8f038aeffa9db8bafbc3defed8f199919",
+    "feature_list.json": "8da99a9fd153cf1fab355d138d4599b15474f626",
+    "frontend/app": "92355c2ce8159914be791596963b92139bafa77e",
     "frontend/components": "ca373e4f9fce65bbb73c94f794380f82f2ba0449",
-    "frontend/e2e/care-workflows.integration.spec.ts": "0516f0e7727147d8c7ec2ea4746b5d580fef78ae",
+    "frontend/e2e/care-workflows.integration.spec.ts": "fc54aa69d832f79cf1beb32697c98a4868c1be89",
     "frontend/e2e/medications.integration.spec.ts": "1cf0a6aaaf3a2e3f61e02da312eb8880eeda4054",
     "frontend/e2e/patient-experience.spec.ts": "88c0532a8bafcc00935ee5f95e79b5d10463582f",
     "frontend/e2e/tasks-1-7-live.spec.ts": "c74673a2c57e04c5c754c6a91ee707f0140f6ea5",
@@ -595,7 +641,7 @@
     "frontend/e2e/triage-safety.spec.ts": "b8c49f53a0ea01ac47ebee0890356b37a4533cbf",
     "frontend/lib": "afa0b42f9a874b05fa212a626ef2119aa2e38a2e",
     "pyproject.toml": "7e29d7e75a7ef0b95887ace63d3b1c4dc9c1480c",
-    "scripts/run_feature_pilot.py": "10b360c86751348942f1dae81c57ce87abfabe33",
+    "scripts/run_feature_pilot.py": "12d3644d9e2b076340ff5355b6818512241ac27c",
     "src": "0cc9ccd21aa59514809919375815c64872e6d1eb",
     "tests/conftest.py": "75ed3559f149d9471499c74744741b921da1767b",
     "tests/test_264_followup.py": "e41a97b1ae50b29d198ce85a3edf855986fc9cdd",
@@ -622,13 +668,33 @@
     "tests/test_triage_audit.py": "38db874b6196300f8725839c1c01e0f55a0af6b2",
     "tests/test_triage_handoff.py": "c48736d4b1b13cc66bdc644bbc9c6945f6a1c088",
     "tests/test_triage_monitor.py": "7b78d0a4bc44c58588a89167398abd0ba3384ca8",
+    "Dockerfile": "ec8b79040653288aadd7ee275f47dab9e2c9e737",
+    "docs/api_contract.md": "16867989f85f03f7899da86deb8ff43c39943b1e",
+    "docs/data_contract.md": "b0d597d2c07f40e36df7315749c60111a0a732d2",
+    "frontend/app/expert/triage/page.tsx": "ae0b81caaa37c215efcb25007c313f104033ca52",
+    "frontend/app/sources/[id]/SourceExcerpt.tsx": "51632737f6eda8eafa8a1acdccc1eb4a77974a8a",
+    "frontend/app/sources/[id]/page.tsx": "3be12c09ddd9ae121fef1cca645e7dff58b6e73c",
+    "frontend/app/tracker/page.tsx": "258945fcfdffa92ab66b028d840e5657e354cdda",
+    "frontend/e2e/triage-handoff.integration.spec.ts": "30a15d47f8dbc5e0c67ba44dba6655e1a1c277a3",
+    "frontend/lib/api.ts": "6bcbd91ce295e01afa401e2ba2e2c6035164e062",
+    "frontend/playwright.triage-integration.config.ts": "13761005bba2e4f4881a55f27cdb49f147a77405",
+    "src/triage/review_queue.py": "0acd5a28e02e71ea2259b316ea43b31707219335",
+    "src/triage/router.py": "17977da62d6916ad44ffc0c803fcc3a22c2ddfba",
+    "src/triage/schemas.py": "91de9957c859330ceb4574bb4f180bfe6271cc72",
+    "tests/triage_e2e_inspect.py": "cdc00b792fce6f90023dcb359b30ef0df76de475",
+    "frontend/playwright.config.ts": "abfa6f20cdeb5f7d2ac9419ae380b1c8498b9f0e",
+    "src/diabetes/soap_workflow.py": "bcee7008d862a92414b6f5b41623840149a32f9d",
+    "src/voice/router.py": "197499ea98d2f07f72706105c6145b33ff3778b8",
+    "frontend/app/soap/page.tsx": "ae31a7bffabfe9799d3fc8a66b3305c5ef141861",
+    "tests/test_soap_export.py": "3ca60fd1c25d947aea528891548459cead4c8e50",
+    "tests/triage_e2e_server.py": "8db4e7c5c31986150960aaf92d2286f7418c84e3",
+    "tests/fixtures/soap-visit-vi.wav": "1b74bd2f8b712f39b3bae6b8ce720f1af49ddf35",
+    "src/voice/providers.py": "ee5a9a92b264712d5e29d87f58b5f4807fe43a78",
     "src/medications/router.py": "a6c883eee9b30e8815ff8632270b1baeca64e64c",
     "src/medications/followup.py": "3607b0487b7d00324792b4be8b8c2b0fe97ae149",
     "tests/test_medication_escalation.py": "587d57c5562d7f4cbea1b1f13d2c30ab40cf5a96",
     "frontend/app/medications/page.tsx": "eba13ae259965aebdd2c04d4b895aa7d78b63fa8",
-    "frontend/app/medications/followup.tsx": "1a55366dc71a94dace076852686887338f027dd2",
-    "frontend/lib/api.ts": "0f28c09a63cb07f2c63f96a6e332bd9cebff2448",
-    "frontend/playwright.config.ts": "abfa6f20cdeb5f7d2ac9419ae380b1c8498b9f0e"
+    "frontend/app/medications/followup.tsx": "1a55366dc71a94dace076852686887338f027dd2"
   },
   "approved": [
     "T01-AC01",
@@ -712,12 +778,27 @@
     "T26-AC02",
     "T26-AC03",
     "T26-AC04",
+    "T09-AC01",
+    "T09-AC02",
+    "T09-AC03",
+    "T09-AC04",
+    "T18-AC01",
+    "T18-AC02",
+    "T18-AC03",
+    "T18-AC04",
     "T14-AC01",
     "T14-AC02",
     "T14-AC03",
     "T14-AC04"
   ],
   "reviewed_checks": {
+    "T18-AC01": [],
+    "T18-AC02": [],
+    "T18-AC03": [],
+    "T18-AC04": [
+      "frontend_tsc",
+      "frontend_build"
+    ],
     "T14-AC01": [
       "frontend_tsc",
       "frontend_build"
@@ -736,6 +817,38 @@
     ]
   },
   "reviewed_scopes": {
+    "T18-AC01": [
+      "src/diabetes/soap_workflow.py",
+      "src/voice/router.py",
+      "frontend/app/soap/page.tsx",
+      "tests/triage_e2e_server.py",
+      "tests/fixtures/soap-visit-vi.wav",
+      "src/voice/providers.py"
+    ],
+    "T18-AC02": [
+      "src/diabetes/soap_workflow.py",
+      "src/voice/router.py",
+      "frontend/app/soap/page.tsx",
+      "tests/triage_e2e_server.py",
+      "tests/fixtures/soap-visit-vi.wav",
+      "src/voice/providers.py"
+    ],
+    "T18-AC03": [
+      "src/diabetes/soap_workflow.py",
+      "src/voice/router.py",
+      "frontend/app/soap/page.tsx",
+      "tests/triage_e2e_server.py",
+      "tests/fixtures/soap-visit-vi.wav",
+      "src/voice/providers.py"
+    ],
+    "T18-AC04": [
+      "src/diabetes/soap_workflow.py",
+      "src/voice/router.py",
+      "frontend/app/soap/page.tsx",
+      "tests/triage_e2e_server.py",
+      "tests/fixtures/soap-visit-vi.wav",
+      "src/voice/providers.py"
+    ],
     "T14-AC01": [
       "src/medications/router.py",
       "src/medications/followup.py",

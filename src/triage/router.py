@@ -103,33 +103,42 @@ def triage_endpoint(payload: TriageRequest, current_user=Depends(get_current_use
             from src.scheduling import solvers as _solvers
         except ImportError:
             import scheduling.solvers as _solvers  # type: ignore
-        nlu = parse_triage(payload.message or "")
+        nlu = {} if payload.structured and not payload.message.strip() else parse_triage(payload.message or "")
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"triage NLU error: {e}") from e
     symptoms = nlu.get("symptoms") or []
     if payload.structured:
         from src.triage.structured_assessment import assess
-        proposal = assess(symptoms, payload.latest_glucose_mgdl, payload.symptom_onset)
+        session_id = case_id = None
+        if current_user is not None and current_user.get("role") == "user":
+            from sqlite3 import Error as StorageError
+            from src.triage.review_queue import upsert_session, SessionNotFound, SessionSubmitted
+            try:
+                session_id, case_id, symptoms, proposal = upsert_session(
+                    current_user["id"], payload.session_id, payload.message, payload.latest_glucose_mgdl,
+                    payload.symptom_onset, symptoms)
+            except SessionNotFound:
+                raise HTTPException(status_code=404, detail="Session not found")
+            except SessionSubmitted:
+                raise HTTPException(status_code=409, detail="Session already submitted")
+            except StorageError as exc:
+                raise HTTPException(status_code=503, detail="Hàng đợi phân luồng chưa sẵn sàng") from exc
+        else:
+            proposal = assess(symptoms, payload.latest_glucose_mgdl, payload.symptom_onset)
         if proposal.get("proposed_priority") == "emergency":
             from src.triage.red_flag import EMERGENCY_MESSAGE
             return TriageResponse(
                 emergency=True, message=EMERGENCY_MESSAGE,
                 symptoms=symptoms, recommended_doctors=[], **proposal,
             )
-        if proposal.get("proposed_priority") and current_user is not None and current_user.get("role") == "user":
-            from src.triage.review_queue import create_case
-            try:
-                case_id = create_case(current_user["id"], payload.message, payload.latest_glucose_mgdl,
-                                      payload.symptom_onset, proposal)
-            except Exception as exc:
-                raise HTTPException(status_code=503, detail="Hàng đợi phân luồng chưa sẵn sàng") from exc
+        if case_id:
             return TriageResponse(
-                emergency=False, recommended_doctors=[], case_id=case_id,
+                emergency=False, recommended_doctors=[], case_id=case_id, session_id=session_id,
                 message="Đã gửi thông tin cho điều dưỡng duyệt. Chưa có hướng xử trí được phê duyệt.",
                 **proposal,
             )
         return TriageResponse(
-            emergency=False, symptoms=symptoms, recommended_doctors=[],
+            emergency=False, symptoms=symptoms, recommended_doctors=[], session_id=session_id,
             message="Đề xuất phân luồng đang chờ nhân viên y tế duyệt. Không tự đổi thuốc hoặc insulin.",
             **proposal,
         )
@@ -262,6 +271,31 @@ def _triage_reviewer(user=Depends(get_current_user)):
     if user["role"] not in ("nurse", "doctor", "admin"):
         raise HTTPException(status_code=403, detail="Triage reviewer role required")
     return user
+
+
+@router.get("/triage/sessions/collecting")
+def collecting_sessions(user=Depends(_triage_reviewer)):
+    from src.triage.review_queue import list_collecting
+    return {"sessions": list_collecting()}
+
+
+@router.get("/triage/sessions/{session_id}/handoff")
+def session_handoff(session_id: str, user=Depends(get_current_user)):
+    from src.triage.review_queue import session_handoff_for
+    reviewer = user["role"] in ("nurse", "doctor", "admin")
+    result = session_handoff_for(session_id, None if reviewer else user["id"])
+    if result is None:
+        raise HTTPException(status_code=404, detail="Session not found")
+    return result
+
+
+@router.get("/triage/sources/{source_id}")
+def triage_source(source_id: str):
+    from src.triage.review_queue import source_excerpt
+    result = source_excerpt(source_id)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Source not found")
+    return result
 
 
 @router.get("/triage/reviews/pending")
