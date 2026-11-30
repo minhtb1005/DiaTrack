@@ -1,6 +1,6 @@
 {
-  "time": "2026-11-30T20:39:48+07:00",
-  "reviewer": "independent QA subagents (3c343a68, 55383441, 94d9bd08 on 08653a0; harness/CI audit a047b3a2 on e394d43bc7a85c113dbac9bcfed5c0797e37746d; E2E hydration QA cfe76f59 on care-workflows.integration.spec.ts); task-18 QA 7ef58572; task-18 STT CI fix QA 56126f46",
+  "time": "2026-11-30T20:24:45+07:00",
+  "reviewer": "independent QA subagents (3c343a68, 55383441, 94d9bd08 on 08653a0; harness/CI audit a047b3a2 on e394d43bc7a85c113dbac9bcfed5c0797e37746d; E2E hydration QA cfe76f59 on care-workflows.integration.spec.ts); task-18 QA 7ef58572; task-18 STT CI fix QA 56126f46; task-14 QA 62a63e47 & d6b989fa",
   "result": "81/81 criteria approved across 19 affected done features (pytest 195 passed, mock E2E 10 passed, integration E2E 11 passed, live NVIDIA SOAP E2E 1 passed, frontend tsc/build passed). Task-9 (4 criteria T09-AC01..04) APPROVED by independent QA 58e69b14 (pytest 4 passed, Playwright triage-handoff 1 passed, test_feature_status 15/15 OK).",
   "limits": "Isolated SQLite DBs and synthetic patient/corpus/nutrition data; pilot_fixture.py mocks corpus preflight in pytest. T04-AC04 secretless CI E2E uses _offline_e2e_rag in tests/triage_e2e_server.py (when TRIAGE_E2E_LIVE_RAG != 1) to feed real /v1/query -> HILT -> SQLite -> UI. T05-AC05 and T05-AC06 live NVIDIA chat calls (HTTP 200 OK + soap_generation mode=llm after key slot 1/3 403 rotation) were verified locally on 08653a0 (task-482.log); secretless CI runs fallback mode (No NVIDIA key).",
   "reviewed_tests": {
@@ -443,6 +443,35 @@
     ],
     "T18-AC04": [
       "tests/test_soap_export.py::test_only_signed_note_can_be_exported_as_pdf"
+    ],
+    "T14-AC01": [
+      "tests/test_medication_escalation.py::test_emergency_inbox_and_isolation",
+      "tests/test_medication_escalation.py::test_family_permission_and_revocation",
+      "tests/test_medication_escalation.py::test_retry_clock_limit_response_and_reports",
+      "tests/test_medication_escalation.py::test_response_before_retry",
+      "tests/test_medication_escalation.py::test_change_review_preserves_versions",
+      "tests/test_medication_escalation.py::test_unassigned_doctor_and_family_retry_delivery"
+    ],
+    "T14-AC02": [
+      "tests/test_medication_escalation.py::test_emergency_inbox_and_isolation",
+      "tests/test_medication_escalation.py::test_retry_clock_limit_response_and_reports",
+      "tests/test_medication_escalation.py::test_response_before_retry",
+      "tests/test_medication_escalation.py::test_change_review_preserves_versions",
+      "tests/test_medication_escalation.py::test_unassigned_doctor_and_family_retry_delivery"
+    ],
+    "T14-AC03": [
+      "tests/test_medication_escalation.py::test_emergency_inbox_and_isolation",
+      "tests/test_medication_escalation.py::test_family_permission_and_revocation",
+      "tests/test_medication_escalation.py::test_change_review_preserves_versions",
+      "tests/test_medication_escalation.py::test_unassigned_doctor_and_family_retry_delivery"
+    ],
+    "T14-AC04": [
+      "tests/test_medication_escalation.py::test_emergency_inbox_and_isolation",
+      "tests/test_medication_escalation.py::test_family_permission_and_revocation",
+      "tests/test_medication_escalation.py::test_retry_clock_limit_response_and_reports",
+      "tests/test_medication_escalation.py::test_response_before_retry",
+      "tests/test_medication_escalation.py::test_change_review_preserves_versions",
+      "tests/test_medication_escalation.py::test_unassigned_doctor_and_family_retry_delivery"
     ]
   },
   "reviewed_browser": {
@@ -584,14 +613,26 @@
     "T18-AC03": [],
     "T18-AC04": [
       "frontend/e2e/care-workflows.integration.spec.ts::SOAP audio to signed PDF keeps evidence, review, diff and audit"
+    ],
+    "T14-AC01": [
+      "frontend/e2e/care-workflows.integration.spec.ts::task-14 medication escalation retries and approved schedule history"
+    ],
+    "T14-AC02": [
+      "frontend/e2e/care-workflows.integration.spec.ts::task-14 medication escalation retries and approved schedule history"
+    ],
+    "T14-AC03": [
+      "frontend/e2e/care-workflows.integration.spec.ts::task-14 medication escalation retries and approved schedule history"
+    ],
+    "T14-AC04": [
+      "frontend/e2e/care-workflows.integration.spec.ts::task-14 medication escalation retries and approved schedule history"
     ]
   },
   "reviewed_files": {
     "docs/project_requirements.json": "e2ee8042bd4ca442928ecbc9d86a8c698edbe7eb",
-    "feature_list.json": "070144d2cb6328f99d40916fab1896ca5ef29a20",
+    "feature_list.json": "8da99a9fd153cf1fab355d138d4599b15474f626",
     "frontend/app": "92355c2ce8159914be791596963b92139bafa77e",
     "frontend/components": "ca373e4f9fce65bbb73c94f794380f82f2ba0449",
-    "frontend/e2e/care-workflows.integration.spec.ts": "3d2478d8a3f3a6ce2b77e9a3bdc18c4647fb905d",
+    "frontend/e2e/care-workflows.integration.spec.ts": "fc54aa69d832f79cf1beb32697c98a4868c1be89",
     "frontend/e2e/medications.integration.spec.ts": "1cf0a6aaaf3a2e3f61e02da312eb8880eeda4054",
     "frontend/e2e/patient-experience.spec.ts": "88c0532a8bafcc00935ee5f95e79b5d10463582f",
     "frontend/e2e/tasks-1-7-live.spec.ts": "c74673a2c57e04c5c754c6a91ee707f0140f6ea5",
@@ -635,7 +676,7 @@
     "frontend/app/sources/[id]/page.tsx": "3be12c09ddd9ae121fef1cca645e7dff58b6e73c",
     "frontend/app/tracker/page.tsx": "258945fcfdffa92ab66b028d840e5657e354cdda",
     "frontend/e2e/triage-handoff.integration.spec.ts": "30a15d47f8dbc5e0c67ba44dba6655e1a1c277a3",
-    "frontend/lib/api.ts": "3d4834fc7351dd00b45c834992bcb676d31363c1",
+    "frontend/lib/api.ts": "6bcbd91ce295e01afa401e2ba2e2c6035164e062",
     "frontend/playwright.triage-integration.config.ts": "13761005bba2e4f4881a55f27cdb49f147a77405",
     "src/triage/review_queue.py": "0acd5a28e02e71ea2259b316ea43b31707219335",
     "src/triage/router.py": "17977da62d6916ad44ffc0c803fcc3a22c2ddfba",
@@ -648,7 +689,12 @@
     "tests/test_soap_export.py": "3ca60fd1c25d947aea528891548459cead4c8e50",
     "tests/triage_e2e_server.py": "8db4e7c5c31986150960aaf92d2286f7418c84e3",
     "tests/fixtures/soap-visit-vi.wav": "1b74bd2f8b712f39b3bae6b8ce720f1af49ddf35",
-    "src/voice/providers.py": "ee5a9a92b264712d5e29d87f58b5f4807fe43a78"
+    "src/voice/providers.py": "ee5a9a92b264712d5e29d87f58b5f4807fe43a78",
+    "src/medications/router.py": "a6c883eee9b30e8815ff8632270b1baeca64e64c",
+    "src/medications/followup.py": "3607b0487b7d00324792b4be8b8c2b0fe97ae149",
+    "tests/test_medication_escalation.py": "587d57c5562d7f4cbea1b1f13d2c30ab40cf5a96",
+    "frontend/app/medications/page.tsx": "eba13ae259965aebdd2c04d4b895aa7d78b63fa8",
+    "frontend/app/medications/followup.tsx": "1a55366dc71a94dace076852686887338f027dd2"
   },
   "approved": [
     "T01-AC01",
@@ -739,13 +785,33 @@
     "T18-AC01",
     "T18-AC02",
     "T18-AC03",
-    "T18-AC04"
+    "T18-AC04",
+    "T14-AC01",
+    "T14-AC02",
+    "T14-AC03",
+    "T14-AC04"
   ],
   "reviewed_checks": {
     "T18-AC01": [],
     "T18-AC02": [],
     "T18-AC03": [],
     "T18-AC04": [
+      "frontend_tsc",
+      "frontend_build"
+    ],
+    "T14-AC01": [
+      "frontend_tsc",
+      "frontend_build"
+    ],
+    "T14-AC02": [
+      "frontend_tsc",
+      "frontend_build"
+    ],
+    "T14-AC03": [
+      "frontend_tsc",
+      "frontend_build"
+    ],
+    "T14-AC04": [
       "frontend_tsc",
       "frontend_build"
     ]
@@ -782,6 +848,38 @@
       "tests/triage_e2e_server.py",
       "tests/fixtures/soap-visit-vi.wav",
       "src/voice/providers.py"
+    ],
+    "T14-AC01": [
+      "src/medications/router.py",
+      "src/medications/followup.py",
+      "frontend/app/medications/page.tsx",
+      "frontend/app/medications/followup.tsx",
+      "frontend/lib/api.ts",
+      "frontend/playwright.config.ts"
+    ],
+    "T14-AC02": [
+      "src/medications/router.py",
+      "src/medications/followup.py",
+      "frontend/app/medications/page.tsx",
+      "frontend/app/medications/followup.tsx",
+      "frontend/lib/api.ts",
+      "frontend/playwright.config.ts"
+    ],
+    "T14-AC03": [
+      "src/medications/router.py",
+      "src/medications/followup.py",
+      "frontend/app/medications/page.tsx",
+      "frontend/app/medications/followup.tsx",
+      "frontend/lib/api.ts",
+      "frontend/playwright.config.ts"
+    ],
+    "T14-AC04": [
+      "src/medications/router.py",
+      "src/medications/followup.py",
+      "frontend/app/medications/page.tsx",
+      "frontend/app/medications/followup.tsx",
+      "frontend/lib/api.ts",
+      "frontend/playwright.config.ts"
     ]
   }
 }

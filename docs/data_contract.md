@@ -85,6 +85,21 @@ Nếu checkout mới chưa có bundle, làm theo `deployment/README.md`. Không 
 - [ ] Chạy được `validate_serving_index()` hoặc giải thích chính xác vì sao checkout thiếu bundle.
 - [ ] Phân biệt promotion corpus với chuyển active index.
 
+### Lịch thuốc và truy vết Project 260
+
+`MEDICATION_DB_PATH` chứa lịch và lịch sử. Giờ uống dùng UTC+07:00. Payload lịch cũ thiếu `max_retries` được đọc với giới hạn 0. Các bảng bổ sung được tạo khi mở cơ sở dữ liệu.
+
+| Bảng | Nội dung và bất biến |
+|---|---|
+| `symptoms` | Mã báo cáo, lịch, người báo, bác sĩ nhận, triệu chứng, mức khẩn và giờ ghi. Hộp ca lọc theo người được giao. |
+| `reminder_events` | Một bản ghi cho mỗi bộ lịch, giờ đến hạn, loại gửi (`due`, `retry_1`…). Đồng hồ scheduler cũng là giờ gửi đã ghi. Các liều đã xác nhận/bỏ qua hoặc lịch dừng ngừng nhận nhắc. |
+| `family_permissions`, `family_decisions` | Nhật ký cấp/thu hồi theo lịch, loại ủy quyền, tác nhân, tài khoản nhận và thời điểm. Khi gửi, cả hai ủy quyền hiện hành phải trùng tài khoản người dùng đang hoạt động. Mỗi sự kiện lưu `sent`, `missing_consent` hoặc `missing_permission`. Quyền nhận thông báo độc lập với quyền đọc hồ sơ. |
+| `schedule_changes` | Lưu nguyên payload trước và đề nghị, tác nhân, trạng thái, bản sau quyết định, bác sĩ, ngày quyết định và ngày áp dụng. Từ chối giữ bản sau bằng bản trước. Ràng buộc unique chỉ áp dụng cho yêu cầu pending. Giờ đến hạn lịch sử được dựng lại từ các phiên bản đã duyệt. |
+| `daily_reports` | Một hàng cho mỗi lịch, ngày và phiên bản. Lưu số đến hạn, đã dùng, báo bỏ và chưa phản hồi, snapshot trước khi cập nhật và giờ ghi. Khi có xác nhận muộn, lần chạy kế tiếp ghi bản mới, giữ bản trước. |
+| `notifications` (auth DB) | Kênh nhận thông báo trong ứng dụng. Ghi thông báo khi xử lý ca hoặc retry trong giao dịch SQLite có gắn auth DB. Người thân chỉ nhận lời nhắc liên hệ chung. |
+
+Báo cáo chứa dữ liệu sức khỏe, chỉ hiển thị trong phạm vi bệnh nhân và bác sĩ phụ trách. Các ca khẩn và yêu cầu đổi giờ lưu tách biệt để báo tác dụng phụ không thể tự thay đổi đơn.
+
 ### Bản bàn giao SOAP
 
 Khi tạo nháp, `soap_notes.evidence_json` lưu mục `clinical_checks` cùng transcript đã xác nhận và liên kết glucose. Đối chiếu dùng thuốc ở trạng thái approved của đúng bệnh nhân và HbA1c gần nhất theo ngày lấy mẫu (LOINC 4548-4, đơn vị %). Giá trị nghe được lưu riêng ở `hba1c_reported`. Review và PDF dùng cùng dữ kiện đã lưu kể cả khi có xét nghiệm mới. Với hồ sơ cũ thiếu snapshot, review ghi rõ giới hạn và PDF ghi “chưa ghi nhận”.

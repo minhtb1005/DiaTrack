@@ -359,3 +359,14 @@ export const approveMedicationPlan = (id: string) => apiPost(`/v1/medications/pl
 export const recordMedicationDose = (id: string, due_at: string, status: 'taken'|'skipped') => apiPost(`/v1/medications/plans/${encodeURIComponent(id)}/doses`, {due_at, status});
 
 export const stopMedicationPlan = (id: string, reason: string) => apiPost(`/v1/medications/plans/${encodeURIComponent(id)}/stop`, {reason});
+
+const medicationPath = (id: string) => `/v1/medications/plans/${encodeURIComponent(id)}`;
+export const medicationReport = (id: string) => apiGet(medicationPath(id) + "/report");
+export const escalationInbox = () => apiGet("/v1/medications/escalations");
+export const reportSymptoms = (id: string, symptoms: string, severe: boolean) =>
+  apiPost(medicationPath(id) + "/symptoms", {symptoms, severe});
+export const setFamilyRecipient = (id: string, kind: "consent"|"permission", recipient: string|null) =>
+  apiPost(medicationPath(id) + "/family/" + kind, {recipient}, undefined, "PUT");
+export const requestTimeChange = (id: string, times: string[]) => apiPost(medicationPath(id) + "/changes", {times});
+export const reviewTimeChange = (id: string, change: string, decision: "approved"|"rejected") =>
+  apiPost(medicationPath(id) + "/changes/" + encodeURIComponent(change) + "/decision", {decision});

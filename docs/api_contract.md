@@ -113,6 +113,23 @@ Thêm SOAP và monitors xem Swagger `/docs` (không paste dài ở đây để f
 - [ ] Kể được khác biệt 401 vs 403 vs 422 bằng 1 câu mỗi loại.
 - [ ] Chỉ ra file schema và router của 1 endpoint bất kỳ.
 
+### Theo dõi lịch thuốc týp 2 (Project 260)
+
+Tiền tố `/v1/medications`. Bác sĩ phụ trách là bác sĩ đã tạo lịch. Chỉ bệnh nhân sở hữu lịch và bác sĩ này được đọc báo cáo của lịch. Các API ghi kiểm tra vai trò và quan hệ với lịch, trả 403 khi sai quyền.
+
+| Phương thức và đường dẫn | Đầu vào, kết quả |
+|---|---|
+| POST `/plans` | Bác sĩ nhập `max_retries` (số nguyên không âm, mặc định 0) cùng lịch trước khi duyệt. |
+| POST `/plans/{id}/symptoms` | Bệnh nhân gửi `{symptoms, severe}`. Trả 201 với `id, emergency, message`. Khai nghiêm trọng hoặc dấu hiệu nguy hiểm tạo ngay ca cho bác sĩ và thông báo trong ứng dụng cùng giao dịch. |
+| GET `/escalations` | Hộp ca khẩn của bác sĩ đăng nhập, gồm mã ca, bệnh nhân, lịch, triệu chứng và thời điểm. |
+| PUT `/plans/{id}/family/permission`, `/plans/{id}/family/consent` | Bác sĩ cấp quyền và bệnh nhân đồng ý riêng cho cùng `recipient` (mã tài khoản người thân). Gửi `null` để thu hồi. Chỉ được nhận thông báo liên hệ chung. |
+| POST `/reminders/run` | Admin chạy scheduler. Tham số query `now` tùy chọn là thời điểm có múi giờ. Trả `sent` là số nhắc bệnh nhân đã gửi. Với liều đã đến hạn, nhắc đầu rồi cách lần gửi thực tế ít nhất 30 phút, dừng sau số retry đã duyệt hoặc khi có phản hồi. Kiểm tra báo người thân ở retry cuối và khi có ca khẩn. Cùng lượt chạy lưu báo cáo các ngày đã khép lại. |
+| POST `/plans/{id}/changes` | Bệnh nhân gửi `{times:["HH:MM"]}`, cùng số lần dùng trong ngày. Trả 201, `id` và `status=pending`. Một lịch chỉ có một yêu cầu đang chờ. |
+| POST `/plans/{id}/changes/{change_id}/decision` | Bác sĩ phụ trách gửi `decision` bằng `approved` hoặc `rejected`. Sau duyệt, giờ mới bắt đầu từ ngày kế tiếp theo giờ Việt Nam. Trả 409 nếu đã xử lý, lịch hết hiệu lực hoặc đã dừng khi duyệt. |
+| GET `/plans/{id}/report` | Trả `symptoms, changes, family, family_decisions, reminders, daily`. Mỗi quyết định có bản trước, đề nghị, bản sau, người và giờ xử lý. Mỗi bản báo cáo ngày có lần sửa, số liệu cũ và mới. |
+
+Cảnh báo khẩn yêu cầu gọi 115 hoặc đến cơ sở y tế ngay. Báo triệu chứng và scheduler đều giữ nguyên thuốc, liều và trạng thái đơn.
+
 ### Phiên phân luồng có cấu trúc
 
 `POST /v1/triage` nhận và trả thêm `session_id` tùy chọn. Bệnh nhân đã đăng nhập có thể gửi dữ kiện bổ sung với cùng ID. Phiên đang thu thập trả câu hỏi, chưa có mức ưu tiên hoặc mã ca. Khi đủ dữ kiện, phản hồi có cả hai ID và ca ở trạng thái pending. Gửi lại phiên đã nộp trả 409. ID lạ hoặc thuộc người khác trả 404. Cảnh báo khẩn đi trước thao tác ghi phiên. Khách ẩn danh chỉ nhận phản hồi.
