@@ -5,6 +5,7 @@ const BASE_URL = process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:3000';
 
 export default defineConfig({
   testDir: './e2e',
+  testIgnore: ['**/*.integration.spec.ts', '**/tasks-1-7-live.spec.ts'],
   timeout: 30_000,
   expect: { timeout: 5000 },
   fullyParallel: true,

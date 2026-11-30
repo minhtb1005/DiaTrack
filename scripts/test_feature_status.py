@@ -22,10 +22,14 @@ class Gate(unittest.TestCase):
         validate(ledger, ledger, sha)
 
     def test_blocked_handoff(self):
-        changed = copy.deepcopy(ledger)
+        base = copy.deepcopy(ledger)
+        base["features"][8]["status"] = "blocked"
+        base["features"][8]["blocked_reason"] = "simulated blocker"
+        changed = copy.deepcopy(base)
         changed["features"][8]["status"] = "done"
+        changed["criterion_test_map"]["T09-AC04"]["gap"] = "simulated gap"
         with self.assertRaisesRegex(ValueError, "T09-AC04|open gap|Playwright|non-unit"):
-            validate(ledger, changed, sha)
+            validate(base, changed, sha)
 
     def test_contract(self):
         changed = copy.deepcopy(ledger)
@@ -210,10 +214,14 @@ class Gate(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "WIP"):
             validate(ledger, broken_wip, sha, structural_only=True)
 
-        broken_gap = copy.deepcopy(ledger)
+        base_gap = copy.deepcopy(ledger)
+        base_gap["features"][8]["status"] = "blocked"
+        base_gap["features"][8]["blocked_reason"] = "simulated blocker"
+        broken_gap = copy.deepcopy(base_gap)
         broken_gap["features"][8]["status"] = "done"
+        broken_gap["criterion_test_map"]["T09-AC04"]["gap"] = "simulated open gap"
         with self.assertRaisesRegex(ValueError, "open gap|Playwright|non-unit"):
-            validate(ledger, broken_gap, sha, structural_only=True)
+            validate(base_gap, broken_gap, sha, structural_only=True)
 
 
 if __name__ == "__main__":

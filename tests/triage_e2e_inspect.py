@@ -16,9 +16,11 @@ def main() -> None:
     with sqlite3.connect(run_dir / "auth.db") as conn:
         conn.row_factory = sqlite3.Row
         case = conn.execute("SELECT * FROM triage_reviews WHERE id=?", (sys.argv[2],)).fetchone()
+        session = conn.execute("SELECT * FROM triage_sessions WHERE id=?", (sys.argv[2],)).fetchone()
         audit = conn.execute("SELECT * FROM triage_review_audit WHERE case_id=?", (sys.argv[2],)).fetchall()
         reviewer = conn.execute("SELECT id,role,is_verified FROM users WHERE username='triage_nurse'").fetchone()
     print(json.dumps({"case": dict(case) if case else None,
+                      "session": dict(session) if session else None,
                       "audit": [dict(row) for row in audit],
                       "reviewer": dict(reviewer) if reviewer else None}, ensure_ascii=True))
 
