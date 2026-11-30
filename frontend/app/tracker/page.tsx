@@ -452,7 +452,9 @@ const TriageWidget = (p: any) => {
   }, [caseId, effectiveId]);
   const send = async () => {
     const text = input.trim();
-    if (!text || sending) return;
+    const storageKey = `triage_session_${effectiveId}`;
+    const sessionId = effectiveId ? sessionStorage.getItem(storageKey) : null;
+    if (sending || (!text && !(sessionId && (onset.trim() || glucose)))) return;
     setInput(""); setOpen(true);
     setMsgs((prev) => [...prev, { role: "user", text }]);
     setSending(true);
@@ -461,17 +463,20 @@ const TriageWidget = (p: any) => {
         method: "POST",
         credentials: "include" as const,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ user_id: effectiveId || undefined, message: text, structured: true,
+        body: JSON.stringify({ user_id: effectiveId || undefined, message: text, session_id: sessionId || undefined, structured: true,
           latest_glucose_mgdl: glucose === "" ? undefined : Number(glucose), symptom_onset: onset || undefined }),
       });
       const data = await res.json();
+      if (sessionId && [404, 409].includes(res.status)) sessionStorage.removeItem(storageKey);
       if (!res.ok) throw new Error(data?.detail || `HTTP ${res.status}`);
       if (data?.emergency) {
         setLocked(true);
         setMsgs((prev) => [...prev, { role: "emg", text: data.message || "Gọi 115 ngay." }]);
         return;
       }
+      if (effectiveId && data.session_id && !data.case_id) sessionStorage.setItem(storageKey, data.session_id);
       if (data?.case_id) {
+        sessionStorage.removeItem(storageKey);
         sessionStorage.setItem(`triage_case_${effectiveId}`, data.case_id);
         setCaseId(data.case_id);
       }

@@ -110,3 +110,11 @@ Thêm SOAP và monitors xem Swagger `/docs` (không paste dài ở đây để f
 - [ ] Login + gọi 3 API query/glucose/soap bằng Swagger thành công.
 - [ ] Kể được khác biệt 401 vs 403 vs 422 bằng 1 câu mỗi loại.
 - [ ] Chỉ ra file schema và router của 1 endpoint bất kỳ.
+
+### Phiên phân luồng có cấu trúc
+
+`POST /v1/triage` nhận và trả thêm `session_id` tùy chọn. Bệnh nhân đã đăng nhập có thể gửi dữ kiện bổ sung với cùng ID. Phiên đang thu thập trả câu hỏi, chưa có mức ưu tiên hoặc mã ca. Khi đủ dữ kiện, phản hồi có cả hai ID và ca ở trạng thái pending. Gửi lại phiên đã nộp trả 409. ID lạ hoặc thuộc người khác trả 404. Cảnh báo khẩn đi trước thao tác ghi phiên. Khách ẩn danh chỉ nhận phản hồi.
+
+- `GET /v1/triage/sessions/collecting` trả `sessions` gồm id và created_at, chỉ reviewer đã xác minh được đọc.
+- `GET /v1/triage/sessions/{id}/handoff` dành cho chủ phiên hoặc reviewer. Phiếu có cùng trường với phiếu ca, thêm session_id. Phiếu nháp có case_id và proposed_priority bằng null, liệt kê dữ kiện thiếu.
+- `GET /v1/triage/sources/{id}` trả id, title, content từ yêu cầu dự án. Hai ID hợp lệ là triage-protocol (problem của 258-triage) và scope-rules (safety_thresholds_mgdl). ID khác trả 404. Liên kết nguồn trên phiếu mở trang chỉ đọc `/sources/{id}`.
